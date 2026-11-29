@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-29",
+  "course_id": "PRIX FRANCOIS DE GANAY",
+  "hippodrome": "AUTEUIL",
+  "numero_reunion": null,
+  "numero_course": 6,
+  "is_lonab": true,
+  "predicted_top5": [
+    7,
+    5,
+    2,
+    3,
+    1
+  ],
+  "predicted_winner": 7,
+  "top5_details": [
+    {
+      "numero": 7,
+      "nom": "LIPRIKA D'ANJOU",
+      "meta_score": 0.495,
+      "win_prob": 0.4992,
+      "robuste": false
+    },
+    {
+      "numero": 5,
+      "nom": "MON PETIT PRINCE",
+      "meta_score": 0.452,
+      "win_prob": 0.3128,
+      "robuste": false
+    },
+    {
+      "numero": 2,
+      "nom": "JOST",
+      "meta_score": 0.298,
+      "win_prob": 0.1,
+      "robuste": false
+    },
+    {
+      "numero": 3,
+      "nom": "CALIGRAMME",
+      "meta_score": 0.2,
+      "win_prob": 0.0523,
+      "robuste": false
+    },
+    {
+      "numero": 1,
+      "nom": "GRAND ART",
+      "meta_score": 0.139,
+      "win_prob": 0.0293,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 5,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-11-29T17:19:41.755016"
+}
