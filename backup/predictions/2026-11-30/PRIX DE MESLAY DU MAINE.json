@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-30",
+  "course_id": "PRIX DE MESLAY DU MAINE",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 1,
+  "is_lonab": true,
+  "predicted_top5": [
+    5,
+    15,
+    8,
+    9,
+    3
+  ],
+  "predicted_winner": 5,
+  "top5_details": [
+    {
+      "numero": 5,
+      "nom": "JAIFA DE L'ITON",
+      "meta_score": 0.955,
+      "win_prob": 0.6473,
+      "robuste": true
+    },
+    {
+      "numero": 15,
+      "nom": "JANKO HAUFOR",
+      "meta_score": 0.756,
+      "win_prob": 0.1271,
+      "robuste": false
+    },
+    {
+      "numero": 8,
+      "nom": "JOKER GEMA",
+      "meta_score": 0.614,
+      "win_prob": 0.0432,
+      "robuste": false
+    },
+    {
+      "numero": 9,
+      "nom": "Cheval 9",
+      "meta_score": 0.45,
+      "win_prob": null,
+      "robuste": false
+    },
+    {
+      "numero": 3,
+      "nom": "JOYCE DES GRANGES",
+      "meta_score": 0.262,
+      "win_prob": 0.0928,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 5,
+  "external_sources": [
+    {
+      "source": "Paris Turf",
+      "url": "https://www.google.com/goto?url=CAESugEBxCJF13GzrrnjUod0jHivrkPEkOaSopUrur1d6aaTd642KREjJw61nHbsk0a2g_hXts2lp0EzF5FcAxde5JioZXa8ofR2NozOUvKdSNiFAGd9JZ2s4SRY5qnuqawXVB8b_CE4wMAm-1nwThWXZ6Xj-6R8rPo3l2fAe8vrRUsViZw93_l0mKyDIN-HkLJE8_3HTJgENW0BCgIk26BLFiz-hIRCcEQclqz7mxq-vDAp6mHYplV-z33PBNA&gsessionid=HT9OclXKYIASofslGrtl3YCJ_IEP4o6ka6QvvAbpZsDFluRxI5Uc1A",
+      "top5": [
+        9,
+        8,
+        5,
+        12,
+        15
+      ]
+    }
+  ],
+  "consensus_externe": [
+    9,
+    8,
+    5,
+    12,
+    15
+  ],
+  "generated_at": "2026-11-30T21:49:19.946011"
+}
