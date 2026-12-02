@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-02",
+  "course_id": "PRIX DU MANOIR DE LA SALAMANDRE",
+  "hippodrome": "DEAUVILLE-LA TOUQUES",
+  "numero_reunion": null,
+  "numero_course": 1,
+  "is_lonab": true,
+  "predicted_top5": [
+    7,
+    10,
+    3,
+    8,
+    2
+  ],
+  "predicted_winner": 7,
+  "top5_details": [
+    {
+      "numero": 7,
+      "nom": "FAST RAAJ",
+      "meta_score": 0.496,
+      "win_prob": 0.5284,
+      "robuste": false
+    },
+    {
+      "numero": 10,
+      "nom": "EAST GREY",
+      "meta_score": 0.412,
+      "win_prob": 0.2424,
+      "robuste": false
+    },
+    {
+      "numero": 3,
+      "nom": "MORPHEWAN",
+      "meta_score": 0.335,
+      "win_prob": 0.1379,
+      "robuste": false
+    },
+    {
+      "numero": 8,
+      "nom": "OLYMPIC GOAL",
+      "meta_score": 0.231,
+      "win_prob": 0.0693,
+      "robuste": false
+    },
+    {
+      "numero": 2,
+      "nom": "QUIET KING",
+      "meta_score": 0.046,
+      "win_prob": 0.0068,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 4,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-12-02T06:21:27.727184"
+}
