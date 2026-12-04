@@ -19,4 +19,5 @@ outputs/
 # Secrets / credentials
 .env
 .env.*
+!.env.example
 config/firebase_credentials.json
