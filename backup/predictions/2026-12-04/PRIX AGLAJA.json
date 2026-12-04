@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-04",
+  "course_id": "PRIX AGLAJA",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 4,
+  "is_lonab": true,
+  "predicted_top5": [
+    3,
+    5,
+    6,
+    13,
+    2
+  ],
+  "predicted_winner": 3,
+  "top5_details": [
+    {
+      "numero": 3,
+      "nom": "GASPARITO",
+      "meta_score": 0.775,
+      "win_prob": 0.9161,
+      "robuste": false
+    },
+    {
+      "numero": 5,
+      "nom": "THE FLYING EAGLE",
+      "meta_score": 0.762,
+      "win_prob": 0.0812,
+      "robuste": false
+    },
+    {
+      "numero": 6,
+      "nom": "DAREIOS DI POGGIO",
+      "meta_score": 0.313,
+      "win_prob": 0.0023,
+      "robuste": false
+    },
+    {
+      "numero": 13,
+      "nom": "JASPER PIYA",
+      "meta_score": 0.62,
+      "win_prob": 0.0003,
+      "robuste": false
+    },
+    {
+      "numero": 2,
+      "nom": "MISTER JUPITER",
+      "meta_score": 0.024,
+      "win_prob": 0.0,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 1,
+  "external_sources": [
+    {
+      "source": "Inconnu",
+      "url": "https://www.google.com/goto?url=CAEStQEBxCJF1_DAit0CdwWZ-baTV7uFZWwbIqGoC2y6jcG84lavPg-1chu9dAMYles06BRX3HB8McyLOqolUyw_J8tRhq0Gmd3OQKwSBh2QycOb839p_tkg5AIkLkNHjLQ0phuEkZi2gAjlhSGEEWWOdaUJioB9BqvpIaMaw8_dWDjN5Ez5dQ0tb_OIHcZI9fxs8noRGZswoTkgmVE4KsHoweNoM6iDiiRXbVrIZHaiWFKJGlwOxztb&gsessionid=fMEw136a0j-fyko3mvqsRLsGDvKwzO9aA9pLVTs6JhnA3kAJzHmn1g",
+      "top5": [
+        9,
+        8,
+        1,
+        16,
+        13
+      ]
+    },
+    {
+      "source": "Inconnu",
+      "url": "https://www.google.com/goto?url=CAESlQEBxCJF1xJFFLyRFAQHTo_a4uJC3Gf1AaxKPfjRqosfN65pFnsWkbUDaJ9q6vkTYt6s_NjbZS7vOWLS57yS9m0N4dSMjx0-R0dzipvSeV4sWK0tPkjJ9MiT4HjQuB16BSyBHs3HoI0VR0ZITM-KdkZtTcvUNE7yUObrVCppDXLn5Mqjn1xTVuJszwkcID18jwfj0-uzXA&gsessionid=fMEw136a0j-fyko3mvqsRLsGDvKwzO9aA9pLVTs6JhnA3kAJzHmn1g",
+      "top5": [
+        16,
+        5,
+        13,
+        3,
+        8
+      ]
+    }
+  ],
+  "consensus_externe": [
+    9,
+    5,
+    16,
+    1,
+    8
+  ],
+  "generated_at": "2026-12-04T17:16:35.199955"
+}
