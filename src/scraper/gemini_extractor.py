@@ -129,21 +129,25 @@ class GeminiExtractor:
     # ── Extraction ────────────────────────────────────────────
 
     def _extract_once(self, pdf_path: Path) -> Optional[dict[str, Any]]:
-        """Effectue une extraction complète (upload + appel + parse)."""
-        log_processing(f"Upload PDF vers Gemini : {pdf_path.name}")
+        """Effectue une extraction complète (préparation PDF + appel + parse)."""
+        log_processing(f"Préparation PDF pour Gemini : {pdf_path.name}")
 
-        # Upload du fichier
-        uploaded = gemini_manager.upload_file(str(pdf_path), mime_type="application/pdf")
-        log_success("PDF uploadé et traité par Gemini Files API")
+        # Préparer le PDF (inline Part.from_bytes si <= 15 Mo, sinon Files API)
+        file_part, is_remote = gemini_manager.make_file_part(
+            str(pdf_path), mime_type="application/pdf"
+        )
+        log_success(
+            "PDF uploadé via Gemini Files API" if is_remote else "PDF préparé en mémoire (inline)"
+        )
 
         try:
-            # Appel extraction avec le fichier uploadé en contenu supplémentaire
+            # Laisser model=None pour utiliser toute la cascade model_list de config.yaml
             response_text = gemini_manager.call(
                 prompt=_EXTRACTION_PROMPT,
-                model=config.get("gemini.model_primary", "gemini-2.5-flash"),
+                model=None,
                 temperature=self._temperature,
                 max_output_tokens=self._max_tokens,
-                extra_contents=[uploaded],
+                extra_contents=[file_part],
             )
 
             if not response_text:
@@ -153,8 +157,8 @@ class GeminiExtractor:
             return self._parse_json(response_text)
 
         finally:
-            # Toujours nettoyer le fichier uploadé
-            gemini_manager.delete_file(uploaded)
+            if is_remote:
+                gemini_manager.delete_file(file_part)
 
     # ── Parsing JSON ──────────────────────────────────────────
 
@@ -242,12 +246,20 @@ class GeminiExtractor:
 
         # Champs partants obligatoires
         for i, p in enumerate(partants):
-            if not p.get("numero") or not p.get("nom"):
+            if not isinstance(p, dict) or p.get("numero") is None or not p.get("nom"):
                 log_error(f"Partant #{i+1} : numéro ou nom manquant")
+                return False
+            try:
+                p["numero"] = int(str(p["numero"]).strip())
+            except (ValueError, TypeError):
+                log_error(f"Partant #{i+1} : numéro invalide ({p.get('numero')!r})")
+                return False
+            if p["numero"] <= 0:
+                log_error(f"Partant #{i+1} : numéro <= 0 ({p['numero']})")
                 return False
 
         # Numéros uniques
-        nums = [p.get("numero") for p in partants]
+        nums = [p["numero"] for p in partants]
         if len(nums) != len(set(nums)):
             log_error("Numéros de partants non uniques")
             return False

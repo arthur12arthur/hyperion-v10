@@ -82,21 +82,24 @@ class MonteCarloSimulator:
         sample_simulations: list[dict] = []
 
         for seed_offset in self.seeds:
-            seed = ((base_seed or 0) + seed_offset) % (2**32) if base_seed else seed_offset
-            np.random.seed(seed)
+            seed = (base_seed + seed_offset) % (2**32) if base_seed is not None else seed_offset
+            rng = np.random.default_rng(seed)
 
             # Matrice [nb_simulations × nb_chevaux] de scores perturbés
-            noise = np.random.normal(0.0, self.variance_std, size=(self.nb_simulations, len(chevaux)))
+            noise = rng.normal(0.0, self.variance_std, size=(self.nb_simulations, len(chevaux)))
             scores_mat = scores_base + noise  # broadcast
 
             # Rang de chaque cheval dans chaque simulation (argsort desc)
             sorted_indices = np.argsort(scores_mat, axis=1)[:, ::-1]
 
-            # Compteurs vectorisés
+            # Compteurs vectorisés indépendants pour cette seed
+            score_pondere_seed = np.zeros(len(chevaux))
             for pos in range(min(5, len(chevaux))):
                 col = sorted_indices[:, pos]  # index du cheval en position `pos`
                 pts = len(chevaux) - pos  # Borda points
-                score_pondere_all += np.bincount(col, minlength=len(chevaux)) * pts
+                score_pondere_seed += np.bincount(col, minlength=len(chevaux)) * pts
+
+            score_pondere_all += score_pondere_seed
 
             win_counts_all += np.bincount(sorted_indices[:, 0], minlength=len(chevaux))
             if len(chevaux) >= 2:
@@ -105,8 +108,8 @@ class MonteCarloSimulator:
             for p in range(min(3, len(chevaux))):
                 top3_counts_all += np.bincount(sorted_indices[:, p], minlength=len(chevaux))
 
-            # Ranking Borda pour cette seed
-            borda_seed = np.argsort(score_pondere_all)[::-1]
+            # Ranking Borda indépendant pour cette seed (robustesse réelle)
+            borda_seed = np.argsort(score_pondere_seed)[::-1]
             seeds_rankings.append([int(numeros[i]) for i in borda_seed[:5]])
 
             # Quelques simulations en exemple (50 par seed, max 100 total)

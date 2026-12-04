@@ -4,12 +4,18 @@ Génération rapport narratif via Gemini (1 appel batch) + fallback template sta
 """
 
 from datetime import datetime
+import html
 from typing import Any, Optional
 
 from ..utils.config import config
 from ..utils.logger import logger, log_success, log_warning
 from ..utils.gemini_manager import gemini_manager
 from ..financial.ev_kelly import EVKellyCalculator
+from ..analysis.data_filter import _safe_float
+
+
+def _esc(val: Any) -> str:
+    return html.escape(str(val), quote=False) if val is not None else ""
 
 
 _RAPPORT_PROMPT_TEMPLATE = """Tu es l'analyste hippique en chef d'HYPERION V10.
@@ -82,7 +88,7 @@ class ReportGenerator:
             messages.append(
                 "🤖 <b>ANALYSE IA</b>\n"
                 "━━━━━━━━━━━━━━━━━━━━━\n"
-                f"{rapport_gemini[:2800]}"
+                f"{_esc(rapport_gemini[:2800])}"
             )
 
         return messages
@@ -93,13 +99,13 @@ class ReportGenerator:
         top5: list[dict[str, Any]],
         hades: dict[str, Any],
     ) -> str:
-        hippodrome = course.get("hippodrome", "?")
-        heure = course.get("heure", "")
+        hippodrome = _esc(course.get("hippodrome", "?"))
+        heure = _esc(course.get("heure", ""))
         distance = course.get("distance", 0)
-        terrain = course.get("terrain")
-        discipline = course.get("discipline")
+        terrain = _esc(course.get("terrain")) if course.get("terrain") else ""
+        discipline = _esc(course.get("discipline")) if course.get("discipline") else ""
         nb_partants = course.get("nb_partants", 0)
-        nom_course = course.get("id_course") or course.get("nom", "")
+        nom_course = _esc(course.get("id_course") or course.get("nom", ""))
 
         niveau = hades.get("niveau_global", "green")
         hades_emoji = {"green": "🟢", "yellow": "🟡", "red": "🔴"}.get(niveau, "⚪")
@@ -115,23 +121,23 @@ class ReportGenerator:
         for i, ch in enumerate(top5[:5]):
             medal = medals[i] if i < 5 else f"{i+1}."
             robuste = " 🛡️" if ch.get("robuste") else ""
-            score = ch.get("meta_score", ch.get("win_prob", 0))
-            cote = ch.get("cote")
-            cote_str = f" | cote {cote:.1f}" if cote else ""
+            score = float(ch.get("meta_score", ch.get("win_prob", 0)) or 0)
+            cote = _safe_float(ch.get("cote"))
+            cote_str = f" | cote {cote:.1f}" if cote is not None else ""
 
             details = []
             if ch.get("jockey"):
-                details.append(f"🏇 {ch['jockey']}")
+                details.append(f"🏇 {_esc(ch['jockey'])}")
             if ch.get("entraineur"):
-                details.append(f"🎓 {ch['entraineur']}")
+                details.append(f"🎓 {_esc(ch['entraineur'])}")
             if ch.get("corde"):
-                details.append(f"📍 corde {ch['corde']}")
+                details.append(f"📍 corde {_esc(ch['corde'])}")
             if ch.get("forme"):
-                details.append(f"📈 [{ch['forme']}]")
+                details.append(f"📈 [{_esc(ch['forme'])}]")
             details_line = f"\n   <i>{' | '.join(details)}</i>" if details else ""
 
             top5_lines.append(
-                f"{medal} <b>N°{ch['numero']} {ch.get('nom', '?')}</b>{robuste}"
+                f"{medal} <b>N°{ch['numero']} {_esc(ch.get('nom', '?'))}</b>{robuste}"
                 f" — {score:.3f}{cote_str}{details_line}"
             )
 
@@ -171,7 +177,7 @@ class ReportGenerator:
             "━━━━━━━━━━━━━━━━━━━━━",
         ]
         for i, ch in enumerate(top5[:5], 1):
-            lines.append(f"\n<b>{i}. N°{ch['numero']} {ch.get('nom', '?')}</b>")
+            lines.append(f"\n<b>{i}. N°{ch['numero']} {_esc(ch.get('nom', '?'))}</b>")
 
             sub_parts = []
             for weight_key, score_key, label in self._DIMENSIONS:
@@ -218,7 +224,7 @@ class ReportGenerator:
 
         lines.append(f"{len(sources)} source(s) trouvée(s) :\n")
         for s in sources:
-            nom = s.get("source", "?")
+            nom = _esc(s.get("source", "?"))
             top5 = s.get("top5", [])
             top5_str = " → ".join(f"N°{n}" for n in top5[:5])
             lines.append(f"• <b>{nom}</b> : {top5_str}")
@@ -249,9 +255,9 @@ class ReportGenerator:
         for e in elimines[:10]:
             ch = e.get("cheval", {})
             motifs = e.get("motifs", [])
-            nom = ch.get("nom", "?")
+            nom = _esc(ch.get("nom", "?"))
             numero = ch.get("numero", "?")
-            motifs_str = ", ".join(motifs) if motifs else "motif non précisé"
+            motifs_str = _esc(", ".join(motifs) if motifs else "motif non précisé")
             lines.append(f"• <b>N°{numero} {nom}</b>\n   <i>{motifs_str}</i>")
 
         if len(elimines) > 10:
@@ -297,14 +303,14 @@ class ReportGenerator:
         lines = [
             "🎯 <b>RECOMMANDATION</b>",
             "━━━━━━━━━━━━━━━━━━━━━",
-            f"Favori : <b>N°{favori['numero']} {favori.get('nom', '?')}</b>",
+            f"Favori : <b>N°{favori['numero']} {_esc(favori.get('nom', '?'))}</b>",
             f"Niveau de confiance : {niveau_txt} ({confiance:.0f}%)",
             f"Pari suggéré : {pari_conseille}",
         ]
 
         if value_bets:
             noms_vb = ", ".join(
-                next((ch['nom'] for ch in top5 if ch['numero'] == n), f"N°{n}")
+                _esc(next((ch['nom'] for ch in top5 if ch['numero'] == n), f"N°{n}"))
                 for n in value_bets[:3]
             )
             lines.append(f"💎 Value bet(s) détecté(s) : {noms_vb}")
@@ -448,8 +454,8 @@ class ReportGenerator:
     def build_error_message(self, context: str, error: str) -> str:
         return (
             f"❌ <b>ERREUR HYPERION V10</b>\n"
-            f"📍 <code>{context}</code>\n"
-            f"💬 <code>{error[:300]}</code>\n"
+            f"📍 <code>{_esc(context)}</code>\n"
+            f"💬 <code>{_esc(error[:300])}</code>\n"
             f"🕐 {datetime.now().strftime('%H:%M:%S')}"
         )
 

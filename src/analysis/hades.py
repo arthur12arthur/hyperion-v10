@@ -5,10 +5,11 @@ En mode test (J1-J30) : alertes loggées sans blocage des recommandations.
 """
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Optional
 
 from ..utils.config import config
 from ..utils.logger import logger, log_warning
+from .data_filter import _safe_float
 
 
 class HADESDetector:
@@ -36,6 +37,7 @@ class HADESDetector:
         chevaux: list[dict[str, Any]],
         consensus_mc: list[dict[str, Any]],
         external_aggregation: dict[str, Any],
+        mc_statistiques: Optional[dict[int, dict[str, Any]]] = None,
     ) -> dict[str, Any]:
         """
         Analyse complète anti-manipulation.
@@ -55,9 +57,17 @@ class HADESDetector:
 
         logger.info("🔍 Analyse HADES en cours...")
 
+        # Index complet des stats MC (tous les partants simulés, pas seulement le Top 5)
+        mc_by_num: dict[int, dict[str, Any]] = {}
+        if mc_statistiques:
+            for k, v in mc_statistiques.items():
+                mc_by_num[int(k)] = v
+        for ch in consensus_mc:
+            mc_by_num[int(ch["numero"])] = ch
+
         signaux: list[dict] = []
-        signaux += self._detect_cote_deviations(chevaux, consensus_mc)
-        signaux += self._detect_artificial_favorites(chevaux, consensus_mc, external_aggregation)
+        signaux += self._detect_cote_deviations(chevaux, mc_by_num)
+        signaux += self._detect_artificial_favorites(chevaux, mc_by_num, external_aggregation)
 
         niveau = self._global_level(signaux)
         suspects = list(
@@ -85,31 +95,29 @@ class HADESDetector:
     def _detect_cote_deviations(
         self,
         chevaux: list[dict[str, Any]],
-        consensus_mc: list[dict[str, Any]],
+        mc_by_num: dict[int, dict[str, Any]],
     ) -> list[dict]:
         """Écart cote affichée vs cote théorique (calculée depuis prob MC)."""
         signaux = []
 
-        mc_by_num = {int(ch["numero"]): ch for ch in consensus_mc}
-
         for ch in chevaux:
             num = int(ch.get("numero", 0))
             nom = ch.get("nom", f"Cheval {num}")
-            cote_aff = ch.get("cote")
-            if not cote_aff or float(cote_aff) <= 1.0:
+            cote_val = _safe_float(ch.get("cote"))
+            if cote_val is None or cote_val <= 1.0:
                 continue
 
             # Cote théorique depuis prob MC
             mc = mc_by_num.get(num, {})
-            win_prob = float(mc.get("win_prob", 0.0))
+            win_prob = float(mc.get("win_prob", 0.0) or 0.0)
             if win_prob <= 0:
                 continue
 
             cote_theo = round(1.0 / win_prob, 2)
-            ecart = abs(float(cote_aff) - cote_theo) / cote_theo
+            ecart = abs(cote_val - cote_theo) / cote_theo
 
             if ecart > self.cote_dev_thresh:
-                direction = "surévalué" if float(cote_aff) > cote_theo else "sous-évalué"
+                direction = "surévalué" if cote_val > cote_theo else "sous-évalué"
                 niveau = "red" if ecart > 0.50 else "yellow"
                 signaux.append({
                     "type": "ECART_COTE",
@@ -118,9 +126,9 @@ class HADESDetector:
                     "cheval_nom": nom,
                     "message": (
                         f"N°{num} {nom} : écart cote {ecart*100:.0f}% "
-                        f"(affichée {cote_aff:.1f}, théorique {cote_theo:.1f}) — {direction}"
+                        f"(affichée {cote_val:.1f}, théorique {cote_theo:.1f}) — {direction}"
                     ),
-                    "cote_affichee": float(cote_aff),
+                    "cote_affichee": cote_val,
                     "cote_theorique": cote_theo,
                     "ecart_pct": round(ecart, 3),
                 })
@@ -130,20 +138,19 @@ class HADESDetector:
     def _detect_artificial_favorites(
         self,
         chevaux: list[dict[str, Any]],
-        consensus_mc: list[dict[str, Any]],
+        mc_by_num: dict[int, dict[str, Any]],
         external_aggregation: dict[str, Any],
     ) -> list[dict]:
         """Favori artificiel : forte hype externe, faible probabilité interne."""
         signaux = []
-        mc_by_num = {int(ch["numero"]): ch for ch in consensus_mc}
-        ext_stats = external_aggregation.get("chevaux_stats", {})
+        ext_stats = external_aggregation.get("chevaux_stats", {}) if external_aggregation else {}
 
         for ch in chevaux:
             num = int(ch.get("numero", 0))
             nom = ch.get("nom", f"Cheval {num}")
 
-            prob_int = float(mc_by_num.get(num, {}).get("win_prob", 0.0))
-            freq_ext = float(ext_stats.get(num, {}).get("external_frequency", 0.0))
+            prob_int = float(mc_by_num.get(num, {}).get("win_prob", 0.0) or 0.0)
+            freq_ext = float(ext_stats.get(num, {}).get("external_frequency", 0.0) or 0.0)
 
             if prob_int < self.art_prob_max and freq_ext > self.art_freq_min:
                 signaux.append({

@@ -272,24 +272,35 @@ class HyperionV10Pipeline:
 
         # Étape 8 : Méta-fusion
         logger.info(f"  Étape 8 : Méta-fusion")
+        mc_statistiques = mc_result.get("statistiques", {})
         top5_final = self.meta_fusion.fuse(
             consensus_mc=consensus_mc,
             consensus_borda=consensus_borda,
             external_aggregation=external_aggregation,
             simulations=simulations,
+            mc_statistiques=mc_statistiques,
         )
 
-        # Enrichir top5 avec données originales (cote, forme, etc.)
+        # Enrichir top5 avec données originales (nom, cote, forme, etc.)
         ch_by_num = {int(ch["numero"]): ch for ch in chevaux}
         for ch in top5_final:
             orig = ch_by_num.get(int(ch["numero"]), {})
-            for key in ("cote", "forme", "age", "poids", "jockey"):
+            if orig.get("nom") and (
+                not ch.get("nom") or str(ch.get("nom")).startswith("Cheval ")
+            ):
+                ch["nom"] = orig["nom"]
+            for key in ("cote", "forme", "age", "poids", "jockey", "entraineur", "corde", "gains_totaux"):
                 if key not in ch or ch[key] is None:
                     ch[key] = orig.get(key)
 
         # Étape 9 : HADES
         logger.info(f"  Étape 9 : Analyse HADES")
-        hades_result = self.hades.analyze(chevaux, consensus_mc, external_aggregation)
+        hades_result = self.hades.analyze(
+            chevaux,
+            consensus_mc,
+            external_aggregation,
+            mc_statistiques=mc_statistiques,
+        )
 
         # Étape 10 : EV/Kelly
         logger.info(f"  Étape 10 : EV/Kelly")
@@ -328,6 +339,60 @@ class HyperionV10Pipeline:
 
     # ── Normalisation données Gemini ──────────────────────────
 
+    @staticmethod
+    def _parse_cote(val: Any) -> Optional[float]:
+        """Convertit une cote (décimale, fractionnaire '5/1', 'Evens') en float."""
+        if val is None:
+            return None
+        if isinstance(val, (int, float)):
+            return float(val) if val > 0 else None
+        s = str(val).strip().lower().replace(",", ".")
+        if not s:
+            return None
+        if s in ("evens", "even", "egalite"):
+            return 2.0
+        if "/" in s:
+            parts = s.split("/", 1)
+            try:
+                num, den = float(parts[0].strip()), float(parts[1].strip())
+                if den > 0:
+                    return round(num / den + 1.0, 2)
+            except ValueError:
+                return None
+        try:
+            v = float(s)
+            return v if v > 0 else None
+        except ValueError:
+            return None
+
+    @staticmethod
+    def _parse_int_opt(val: Any) -> Optional[int]:
+        if val is None:
+            return None
+        try:
+            if isinstance(val, str):
+                cleaned = val.replace(" ", "").replace(",", ".").strip()
+                if not cleaned:
+                    return None
+                return int(float(cleaned))
+            return int(val)
+        except (ValueError, TypeError):
+            return None
+
+    @staticmethod
+    def _parse_float_opt(val: Any) -> Optional[float]:
+        if val is None:
+            return None
+        try:
+            if isinstance(val, str):
+                cleaned = val.replace(" ", "").replace(",", ".").strip()
+                if not cleaned:
+                    return None
+                return float(cleaned)
+            return float(val)
+        except (ValueError, TypeError):
+            return None
+
     def _normalize_extracted_data(
         self, raw_data: dict[str, Any], date_str: str
     ) -> list[dict[str, Any]]:
@@ -344,37 +409,43 @@ class HyperionV10Pipeline:
         if not partants:
             return []
 
-        # Convertir partants en format interne
+        # Convertir partants en format interne avec types numériques propres
         chevaux = []
         for p in partants:
+            num = self._parse_int_opt(p.get("numero"))
+            if num is None or num <= 0:
+                continue
             chevaux.append({
-                "numero": p.get("numero"),
-                "nom": p.get("nom", f"Cheval {p.get('numero', 0)}"),
-                "age": p.get("age"),
+                "numero": num,
+                "nom": p.get("nom") or f"Cheval {num}",
+                "age": self._parse_int_opt(p.get("age")),
                 "sexe": p.get("sexe"),
-                "poids": p.get("poids"),
-                "corde": p.get("corde"),
+                "poids": self._parse_float_opt(p.get("poids")),
+                "corde": self._parse_int_opt(p.get("corde")),
                 "forme": p.get("forme"),
-                "gains_totaux": p.get("gains_totaux"),
+                "gains_totaux": self._parse_float_opt(p.get("gains_totaux")),
                 "jockey": p.get("jockey"),
                 "entraineur": p.get("entraineur"),
                 "proprietaire": p.get("proprietaire"),
-                "cote": p.get("cote"),
+                "cote": self._parse_cote(p.get("cote")),
             })
+
+        if not chevaux:
+            return []
 
         course = {
             "id_course": course_meta.get("nom", f"Course_{date_str}"),
             "hippodrome": course_meta.get("hippodrome", "LONAB"),
             "date": course_meta.get("date", date_str),
             "heure": course_meta.get("heure"),
-            "distance": course_meta.get("distance"),
+            "distance": self._parse_int_opt(course_meta.get("distance")),
             "terrain": course_meta.get("terrain"),
             "discipline": course_meta.get("discipline"),
             "nb_partants": len(chevaux),
             "chevaux": chevaux,
             "is_lonab": True,
-            "numero_reunion": course_meta.get("numero_reunion"),
-            "numero_course": course_meta.get("numero_course"),
+            "numero_reunion": self._parse_int_opt(course_meta.get("numero_reunion")),
+            "numero_course": self._parse_int_opt(course_meta.get("numero_course")),
         }
 
         return [course]

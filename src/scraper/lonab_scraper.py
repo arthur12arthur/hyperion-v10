@@ -129,7 +129,7 @@ class LONABScraper:
     # ── Page index ────────────────────────────────────────────
 
     def _fetch_index_page(self) -> Optional[str]:
-        """Charge la page index LONAB. Retourne HTML ou None."""
+        """Charge la page index LONAB avec retries sur erreurs réseau transitoires."""
         for attempt in range(1, self.retry_attempts + 1):
             try:
                 resp = requests.get(
@@ -140,17 +140,17 @@ class LONABScraper:
                 )
                 if resp.status_code == 200:
                     return resp.text
-                log_warning(f"Page index HTTP {resp.status_code} (tentative {attempt})")
+                log_warning(f"Page index HTTP {resp.status_code} (tentative {attempt}/{self.retry_attempts})")
 
             except requests.exceptions.Timeout:
                 log_warning(f"Timeout page index (tentative {attempt}/{self.retry_attempts})")
             except requests.exceptions.RequestException as e:
-                log_error(f"Erreur réseau page index : {e}")
-                return None
+                log_warning(f"Erreur réseau page index (tentative {attempt}/{self.retry_attempts}) : {e}")
 
             if attempt < self.retry_attempts:
                 time.sleep(self.retry_delay)
 
+        log_error(f"Impossible de charger la page index après {self.retry_attempts} tentatives")
         return None
 
     # ── Extraction lien PDF ───────────────────────────────────
@@ -161,6 +161,7 @@ class LONABScraper:
         - 13-05-2026 (standard)
         - 12-05_2026 (tiret+underscore)
         - 12_05_2026 (tout underscores)
+        - 2026-05-13 / 13.05.2026 / 13052026 (variantes possibles)
         """
         dd = date.strftime("%d")
         mm = date.strftime("%m")
@@ -170,7 +171,17 @@ class LONABScraper:
             f"{dd}-{mm}_{yyyy}",
             f"{dd}_{mm}_{yyyy}",
             f"{dd}_{mm}-{yyyy}",
+            f"{dd}.{mm}.{yyyy}",
+            f"{dd}/{mm}/{yyyy}",
+            f"{yyyy}-{mm}-{dd}",
+            f"{yyyy}_{mm}_{dd}",
+            f"{dd}{mm}{yyyy}",
         ]
+
+    @staticmethod
+    def _matches_pattern(text: str, pattern: str) -> bool:
+        """Vérifie qu'un pattern de date apparaît sans être collé à d'autres chiffres."""
+        return bool(re.search(rf"(?<!\d){re.escape(pattern)}(?!\d)", text))
 
     def _find_pdf_url_for_date(self, html: str, date: datetime) -> Optional[str]:
         """
@@ -180,30 +191,40 @@ class LONABScraper:
         soup = BeautifulSoup(html, "html.parser")
         patterns = self._build_date_patterns(date)
 
-        # Collecter tous les liens PDF
-        all_pdf_links: list[str] = []
+        # Collecter tous les liens PDF (url + texte du lien)
+        all_pdf_links: list[tuple[str, str]] = []
         for tag in soup.find_all(["a", "iframe", "embed", "object"]):
             href = tag.get("href") or tag.get("src") or tag.get("data") or ""
             if ".pdf" not in href.lower():
                 continue
             full_url = href if href.startswith("http") else urljoin(self.BASE_SITE, href)
-            all_pdf_links.append(full_url)
+            link_text = tag.get_text(" ", strip=True) if tag.name == "a" else ""
+            all_pdf_links.append((full_url, link_text))
 
         logger.info(f"🔍 {len(all_pdf_links)} lien(s) PDF trouvé(s) sur la page LONAB")
-        for url in all_pdf_links:
+        for url, _ in all_pdf_links:
             logger.debug(f"   PDF disponible : {url}")
 
-        # Recherche pattern exact
-        for url in all_pdf_links:
+        # 1. Recherche pattern exact dans l'URL
+        for url, _ in all_pdf_links:
             for pattern in patterns:
-                if pattern in url:
-                    logger.info(f"✅ PDF exact trouvé (pattern '{pattern}') : {url}")
+                if self._matches_pattern(url, pattern):
+                    logger.info(f"✅ PDF exact trouvé (pattern URL '{pattern}') : {url}")
+                    return url
+
+        # 2. Recherche pattern exact dans le texte du lien <a>
+        for url, link_text in all_pdf_links:
+            if not link_text:
+                continue
+            for pattern in patterns:
+                if self._matches_pattern(link_text, pattern):
+                    logger.info(f"✅ PDF exact trouvé (pattern texte '{pattern}') : {url}")
                     return url
 
         log_warning(
             f"Aucun PDF exact pour {date.strftime('%d/%m/%Y')}. "
             f"Patterns testés : {patterns}. "
-            f"Liens disponibles : {all_pdf_links}"
+            f"Liens disponibles : {[u for u, _ in all_pdf_links]}"
         )
         return None
 
@@ -220,32 +241,39 @@ class LONABScraper:
                     allow_redirects=True,
                 )
                 if resp.status_code != 200:
-                    log_warning(f"HTTP {resp.status_code} pour {url}")
+                    log_warning(
+                        f"HTTP {resp.status_code} pour {url} "
+                        f"(tentative {attempt}/{self.retry_attempts})"
+                    )
+                    if resp.status_code in (404, 410):
+                        return None
+                else:
+                    content = resp.content
+                    if len(content) < 5000:
+                        log_warning(
+                            f"Fichier trop petit ({len(content)} octets) — probablement erreur HTML"
+                        )
+                        return None
+
+                    pdf_path = self._save_pdf(content, date)
+
+                    if self._validate_pdf(pdf_path):
+                        log_success(f"PDF validé ({len(content)} octets)")
+                        return pdf_path
+
+                    pdf_path.unlink(missing_ok=True)
+                    log_warning(f"PDF invalide après validation : {url}")
                     return None
-
-                content = resp.content
-                if len(content) < 5000:
-                    log_warning(f"Fichier trop petit ({len(content)} octets) — probablement erreur HTML")
-                    return None
-
-                pdf_path = self._save_pdf(content, date)
-
-                if self._validate_pdf(pdf_path):
-                    log_success(f"PDF validé ({len(content)} octets)")
-                    return pdf_path
-
-                pdf_path.unlink(missing_ok=True)
-                log_warning(f"PDF invalide après validation : {url}")
-                return None
 
             except requests.exceptions.Timeout:
                 log_warning(f"Timeout PDF (tentative {attempt}/{self.retry_attempts})")
-                if attempt < self.retry_attempts:
-                    time.sleep(self.retry_delay)
             except requests.exceptions.RequestException as e:
-                log_error(f"Erreur téléchargement PDF : {e}")
-                return None
+                log_warning(f"Erreur téléchargement PDF (tentative {attempt}/{self.retry_attempts}) : {e}")
 
+            if attempt < self.retry_attempts:
+                time.sleep(self.retry_delay)
+
+        log_error(f"Échec téléchargement PDF après {self.retry_attempts} tentatives : {url}")
         return None
 
     # ── Utilitaires ───────────────────────────────────────────

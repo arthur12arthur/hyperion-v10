@@ -9,6 +9,7 @@ import numpy as np
 
 from ..utils.config import config
 from ..utils.logger import logger, log_success
+from ..analysis.data_filter import _safe_float
 
 
 class EVKellyCalculator:
@@ -51,12 +52,18 @@ class EVKellyCalculator:
             num = int(ch_cons["numero"])
             ch_full = ch_by_num.get(num, ch_cons)
 
-            cote = ch_full.get("cote") or ch_cons.get("cote")
-            if not cote or float(cote) <= 1.0:
+            cote = _safe_float(ch_full.get("cote")) or _safe_float(ch_cons.get("cote"))
+            if not cote or cote <= 1.0:
                 continue
 
-            cote = float(cote)
-            prob_reelle = float(ch_cons.get("meta_score", ch_cons.get("win_prob", 0.0)))
+            # Utiliser la vraie probabilité de victoire (win_prob) pour calculer
+            # la cote théorique gagnant, l'EV et Kelly — pas meta_score (qui repose
+            # sur top3_prob et surévaluait massivement les value bets).
+            win_prob = ch_cons.get("win_prob")
+            if win_prob is not None:
+                prob_reelle = float(win_prob)
+            else:
+                prob_reelle = float(ch_cons.get("meta_score", 0.0) or 0.0)
 
             if prob_reelle <= 0:
                 continue

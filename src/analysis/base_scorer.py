@@ -5,13 +5,28 @@ Les poids sont chargés depuis config.yaml et peuvent être
 ajustés automatiquement par le BacktestEngine après J+30.
 """
 
-from typing import Any
+from typing import Any, Optional
+import re
 
 import numpy as np
 
 from ..utils.config import config
 from ..utils.logger import logger, log_success
-from .data_filter import _parse_forme
+from .data_filter import _parse_forme, _safe_float
+
+
+def _safe_int(val: Any, default: Optional[int] = None) -> Optional[int]:
+    if val is None:
+        return default
+    try:
+        if isinstance(val, str):
+            m = re.search(r"-?\d+", val.replace(" ", ""))
+            if not m:
+                return default
+            return int(m.group(0))
+        return int(float(val))
+    except (ValueError, TypeError):
+        return default
 
 
 class BaseScorer:
@@ -117,15 +132,15 @@ class BaseScorer:
         score = 0.0
 
         # Cote
-        cote = ch.get("cote")
-        if cote and float(cote) > 1.0:
-            s_cote = 10.0 * np.exp(-0.15 * (float(cote) - 1.5))
+        cote = _safe_float(ch.get("cote"))
+        if cote is not None and cote > 1.0:
+            s_cote = 10.0 * np.exp(-0.15 * (cote - 1.5))
             score += float(np.clip(s_cote, 0, 10)) * 0.50
         else:
             score += 5.0 * 0.50
 
         # Gains
-        gains = float(ch.get("gains_totaux") or 0)
+        gains = _safe_float(ch.get("gains_totaux"), 0.0) or 0.0
         if gains > 0:
             s_gains = 10.0 * (1 - np.exp(-gains / 100_000))
             score += float(np.clip(s_gains, 0, 10)) * 0.30
@@ -133,8 +148,8 @@ class BaseScorer:
             score += 3.0 * 0.30
 
         # Corde
-        numero = int(ch.get("numero") or 10)
-        corde = int(ch.get("corde") or numero)
+        numero = _safe_int(ch.get("numero"), 10) or 10
+        corde = _safe_int(ch.get("corde"), numero) or numero
         if corde <= 3:
             s_corde = 8.0
         elif corde <= 6:
@@ -149,7 +164,7 @@ class BaseScorer:
 
     def _score_forme(self, ch: dict[str, Any]) -> float:
         """Musique des 5 dernières courses, avec ajustements cote/âge/poids."""
-        forme = ch.get("forme", "") or ""
+        forme = str(ch.get("forme") or "")
         if not forme:
             return 5.0
 
@@ -177,33 +192,31 @@ class BaseScorer:
         base = float(np.mean(scores_pos))
 
         # Ajustement cote
-        cote = ch.get("cote")
-        if cote:
-            c = float(cote)
+        c = _safe_float(ch.get("cote"))
+        if c is not None:
             if base > 8.0 and c > 10.0:
                 base *= 0.90
             elif base < 4.0 and c < 4.0:
                 base *= 1.10
 
         # Ajustement âge
-        age = ch.get("age")
-        if age is not None:
-            a = int(age)
+        a = _safe_int(ch.get("age"))
+        if a is not None:
             if a < 3:
                 base *= 0.95
             elif a > 10:
                 base *= 0.90
 
         # Ajustement poids
-        poids = ch.get("poids")
-        if poids is not None and float(poids) > 60:
+        poids = _safe_float(ch.get("poids"))
+        if poids is not None and poids > 60:
             base *= 0.95
 
         return float(np.clip(base, 0, 10))
 
     def _score_terrain(self, ch: dict[str, Any], course_info: dict[str, Any]) -> float:
         """Adéquation distance + corde."""
-        distance = int(course_info.get("distance") or 2400)
+        distance = _safe_int(course_info.get("distance"), 2400) or 2400
 
         if distance > 2500:
             s_dist = 7.5
@@ -216,8 +229,8 @@ class BaseScorer:
 
         score = s_dist * 0.60
 
-        numero = int(ch.get("numero") or 10)
-        corde = int(ch.get("corde") or numero)
+        numero = _safe_int(ch.get("numero"), 10) or 10
+        corde = _safe_int(ch.get("corde"), numero) or numero
         if corde <= 2:
             s_corde = 8.0
         elif corde <= 5:
@@ -232,14 +245,14 @@ class BaseScorer:
 
     def _score_handicap(self, ch: dict[str, Any]) -> float:
         """Pénalité/bonus selon poids vs référence."""
-        poids = ch.get("poids")
+        poids = _safe_float(ch.get("poids"))
         if poids is None:
             return 7.5
 
         hp = self._handicap_params
         poids_ref = float(hp.get("poids_reference", 58.0))
         penalite = float(hp.get("penalite_par_kg", 0.4))
-        ecart = float(poids) - poids_ref
+        ecart = poids - poids_ref
 
         if ecart <= 0:
             score = 7.5 + abs(ecart) * 0.2
@@ -250,8 +263,8 @@ class BaseScorer:
 
     def _score_fraicheur(self, ch: dict[str, Any]) -> float:
         """Score d'âge optimal."""
-        age = ch.get("age")
-        if age is None:
+        a = _safe_int(ch.get("age"))
+        if a is None:
             return 6.5
 
         fp = self._fraicheur_params
@@ -262,7 +275,6 @@ class BaseScorer:
         s_7ans = float(fp.get("score_7_ans", 6.0))
         degr = float(fp.get("degressif_apres_7", 0.5))
 
-        a = int(age)
         if age_min <= a <= age_max:
             return s_ideal
         elif a == 3:

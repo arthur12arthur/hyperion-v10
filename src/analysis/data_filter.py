@@ -4,11 +4,23 @@ Filtrage préalable des partants avant analyse lourde.
 Élimine les outsiders irréalistes, conserve au minimum N chevaux.
 """
 
+import re
 from collections import Counter
-from typing import Any
+from typing import Any, Optional
 
 from ..utils.config import config
 from ..utils.logger import logger, log_success, log_warning
+
+
+def _safe_float(val: Any, default: Optional[float] = None) -> Optional[float]:
+    if val is None:
+        return default
+    try:
+        if isinstance(val, str):
+            val = val.replace(" ", "").replace(",", ".").strip()
+        return float(val)
+    except (ValueError, TypeError):
+        return default
 
 
 class DataFilter:
@@ -56,7 +68,9 @@ class DataFilter:
             })
 
         # Trier par cote croissante (favoris en premier)
-        evaluations.sort(key=lambda x: x["cheval"].get("cote") or 999)
+        evaluations.sort(
+            key=lambda x: _safe_float(x["cheval"].get("cote"), 999.0) or 999.0
+        )
 
         # Forcer conservation du top N par cote
         for i in range(min(self.force_keep_top, len(evaluations))):
@@ -74,7 +88,7 @@ class DataFilter:
         if len(retenus) < self.min_retenus:
             manquants = self.min_retenus - len(retenus)
             elimines.sort(key=lambda x: x["score"])
-            for i in range(min(manquants, len(elimines))):
+            for _ in range(min(manquants, len(elimines))):
                 reintegre = elimines.pop(0)
                 retenus.append(reintegre["cheval"])
                 log_warning(
@@ -95,38 +109,36 @@ class DataFilter:
         motifs: list[str] = []
         score = 0
 
-        forme = cheval.get("forme", "") or ""
-        gains = cheval.get("gains_totaux", 0) or 0
-        cote = cheval.get("cote")
+        forme = str(cheval.get("forme") or "")
+        gains = _safe_float(cheval.get("gains_totaux"), 0.0) or 0.0
+        cote = _safe_float(cheval.get("cote"))
+
+        positions = _parse_forme(forme) if forme else []
 
         # Critère 1 : Gains faibles ET mauvaises places récentes
-        if gains < self.gains_min and forme:
-            positions = _parse_forme(forme)
-            if positions:
-                dernieres = positions[: self.nb_courses_check]
-                if all(p > self.place_max for p in dernieres):
-                    motifs.append(
-                        f"Gains < {self.gains_min} FCFA ET "
-                        f"aucun top {self.place_max} sur {len(dernieres)} dernières courses"
-                    )
-                    score += 1
+        if gains < self.gains_min and positions:
+            dernieres = positions[: self.nb_courses_check]
+            if all(p > self.place_max for p in dernieres):
+                motifs.append(
+                    f"Gains < {self.gains_min} FCFA ET "
+                    f"aucun top {self.place_max} sur {len(dernieres)} dernières courses"
+                )
+                score += 1
 
         # Critère 2 : Cote outsider extrême
-        if cote and cote > self.cote_max:
+        if cote is not None and cote > self.cote_max:
             motifs.append(f"Cote > {self.cote_max} (outsider extrême)")
             score += 1
 
         # Critère 3 : Aucune forme disponible
-        if not forme or len(forme.strip()) < 2:
+        if not forme or len(forme.strip()) < 2 or not positions:
             motifs.append("Aucune forme récente disponible")
             score += 1
 
         # Critère 4 : Forme catastrophique (tout > 10e)
-        if forme:
-            positions = _parse_forme(forme)
-            if positions and len(positions) >= 3 and all(p > 10 for p in positions[:5]):
-                motifs.append("Forme catastrophique (toutes places > 10e)")
-                score += 2
+        if positions and len(positions) >= 3 and all(p > 10 for p in positions[:5]):
+            motifs.append("Forme catastrophique (toutes places > 10e)")
+            score += 2
 
         return score, motifs
 
@@ -149,22 +161,63 @@ class DataFilter:
 
 # ── Utilitaires ────────────────────────────────────────────────
 
+_NON_PLACE_POS = 11  # En musique hippique française, '0' = non classé (>= 10e)
+_INCIDENT_POS = 99   # Disqualifié (D), Arrêté (A), Tombé (T), Refusé (R)
+
+
+def _token_to_position(token: str) -> Optional[int]:
+    """Convertit un token individuel de musique en position entière."""
+    t = token.strip()
+    if not t:
+        return None
+    # Incident : D/Da/Dm, A/Ap/Ah, T/Th/Ts, R (refusé)
+    if re.match(r"^[ADTRadtr]", t):
+        return _INCIDENT_POS
+    # Chiffre(s) éventuellement suivi(s) d'une lettre de discipline (p, a, m, h, s, c)
+    m = re.match(r"^(\d+)", t)
+    if m:
+        pos = int(m.group(1))
+        return _NON_PLACE_POS if pos == 0 else pos
+    return None
+
+
 def _parse_forme(forme: str) -> list[int]:
     """
-    Parse une chaîne de forme en liste de positions entières.
-    Abandons/disqualifications → 99.
-    Ex: "1p2p3p4a5p" → [1, 2, 3, 99, 5]
+    Parse une chaîne de musique hippique (LONAB / PMU) en liste de positions.
+    Gère tous les formats observés :
+    - Séparés par points/espaces/tirets : "4.5.4.3.6", "0.0.1.A.1", "3.D.2.1.1"
+    - Compacts avec discipline : "1p2p3p4a5p", "0p0p2p7p5p", "1aDa2m3p"
+    - Compacts chiffres + incidents : "0090D", "6D34D", "42111"
+    - Marqueurs d'année ignorés : "(25)1p2p"
+
+    Conventions :
+    - '0' (non-placé, 10e ou au-delà) → 11
+    - 'D', 'A', 'T', 'R' (disqualifié/arrêté/tombé/refusé) → 99
     """
-    text = forme
-    text = text.replace("p", " ").replace("P", " ")
-    text = re.sub(r"[aAdDtT]", " 99 ", text)
-    positions = []
-    for token in text.split():
-        try:
-            positions.append(int(token))
-        except ValueError:
-            continue
+    if not forme or not isinstance(forme, str):
+        return []
+
+    # Retirer les marqueurs d'année entre parenthèses ex: "(25)" ou "(2025)"
+    cleaned = re.sub(r"\(\d+\)", " ", forme).strip()
+    if not cleaned:
+        return []
+
+    positions: list[int] = []
+
+    # Cas 1 : chaîne avec séparateurs explicites (., espace, virgule, tiret, slash)
+    if re.search(r"[.\s,\-/]", cleaned):
+        for raw_tok in re.split(r"[.\s,\-/]+", cleaned):
+            pos = _token_to_position(raw_tok)
+            if pos is not None:
+                positions.append(pos)
+        return positions
+
+    # Cas 2 : chaîne compacte sans séparateur (ex: "1p5p1p1p7p", "1aDa2m", "6D34D", "42111")
+    # Chaque course est soit un chiffre suivi d'une lettre de discipline (p/a/m/h/s/c),
+    # soit un incident (D/A/T/R éventuellement suivi d'une discipline), soit un chiffre isolé.
+    for tok in re.findall(r"\d[pamhscPAMHSC]|[ADTR][pamhsc]?|\d|[adtr]", cleaned):
+        pos = _token_to_position(tok)
+        if pos is not None:
+            positions.append(pos)
+
     return positions
-
-
-import re  # noqa: E402 — placé après pour éviter un import circulaire

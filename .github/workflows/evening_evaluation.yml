@@ -1,6 +1,6 @@
 # ═══════════════════════════════════════════════════════════════
 #  HYPERION V10 — Pipeline Évaluation Soir (GitHub Actions)
-#  Déclenchement : 20h00 UTC (= 20h00 heure Burkina Faso UTC+0)
+#  Déclenchement : 19h23 UTC (= 19h23 heure Burkina Faso UTC+0)
 #  Runner : ubuntu-latest | Python 3.11
 # ═══════════════════════════════════════════════════════════════
 
@@ -8,15 +8,21 @@ name: Hyperion V10 — Évaluation Soir
 
 on:
   schedule:
-    # 0  20  *  *  * → 20h00 UTC chaque jour
-    - cron: "0 20 * * *"
+    # Minute hors pic (:23) et marge confortable avant minuit UTC
+    # (evening_eval.py gère aussi automatiquement un retard après 00h UTC)
+    - cron: "23 19 * * *"
 
   workflow_dispatch:
     inputs:
       target_date:
-        description: "Date à évaluer (YYYY-MM-DD, vide = aujourd'hui)"
+        description: "Date à évaluer (YYYY-MM-DD, vide = auto)"
         required: false
         default: ""
+      force:
+        description: "Ré-évaluer même si déjà évaluée"
+        type: boolean
+        required: false
+        default: false
 
 env:
   PYTHON_VERSION: "3.11"
@@ -33,11 +39,11 @@ jobs:
     steps:
       # ── 1. Checkout ───────────────────────────────────────
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # ── 2. Setup Python ───────────────────────────────────
       - name: Setup Python ${{ env.PYTHON_VERSION }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: "pip"
@@ -61,13 +67,18 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+          INPUT_TARGET_DATE: ${{ github.event.inputs.target_date }}
+          INPUT_FORCE: ${{ github.event.inputs.force }}
         run: |
-          ARGS=""
-          if [ -n "${{ github.event.inputs.target_date }}" ]; then
-            ARGS="--date ${{ github.event.inputs.target_date }}"
+          ARGS=()
+          if [ -n "$INPUT_TARGET_DATE" ]; then
+            ARGS+=(--date "$INPUT_TARGET_DATE")
           fi
-          echo "📊 Lancement : python evening_eval.py $ARGS"
-          python evening_eval.py $ARGS
+          if [ "$INPUT_FORCE" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          echo "📊 Lancement : python evening_eval.py ${ARGS[*]}"
+          python evening_eval.py "${ARGS[@]}"
 
       # ── 5bis. Sauvegarde des résultats/scores dans le dépôt ─
       - name: Commit results to repo
@@ -80,14 +91,14 @@ jobs:
             echo "ℹ️  Rien à commiter"
           else
             git commit -m "chore: résultats/évaluation du $(date -u '+%Y-%m-%d')"
-            git pull --rebase origin main
+            git pull --rebase --autostash origin main
             git push origin HEAD:main
           fi
 
       # ── 6. Upload artefacts ───────────────────────────────
       - name: Upload evaluation artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hyperion-evening-${{ github.run_id }}
           path: |
