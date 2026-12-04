@@ -8,11 +8,18 @@ Import : from google import genai
 
 import os
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Optional, List
 
 from .config import config
 from .logger import log_warning, log_error, logger
+
+
+# Seuil au-dessous duquel un PDF est transmis inline (Part.from_bytes) plutôt
+# que via Files API : évite 2 appels réseau supplémentaires et empêche toute
+# erreur 403 lors d'une rotation de clé API entre upload et generate_content.
+INLINE_FILE_MAX_BYTES = 15 * 1024 * 1024  # 15 Mo
 
 
 @dataclass
@@ -28,25 +35,80 @@ class GeminiKey:
 
 class GeminiManager:
     """
-    Gestionnaire de rotation automatique des clés Gemini.
+    Gestionnaire de rotation automatique des clés Gemini et cascade de modèles.
     Transparent pour tous les modules — ils appellent call() sans
     connaître la clé active.
 
     Gère :
-    - Rotation sur clé 2 si clé 1 épuise son quota (429)
+    - Initialisation paresseuse des clés (n'échoue pas à l'import si aucune
+      clé n'est définie — utile pour AgentH et les tests unitaires)
+    - Rotation sur clé 2 si clé 1 épuise son quota (429) pour un modèle donné
+    - Cascade automatique sur la liste de modèles (ex: primary → fallback)
     - Reset quotidien automatique
-    - Mode template statique si les deux clés sont KO
+    - Mode template statique si toutes les clés/modèles sont KO
 
     Utilise le nouveau SDK : from google import genai
     """
 
-    def __init__(self):
-        # Charger les deux clés depuis l'environnement
+    def __init__(self, lazy: bool = False):
+        self._keys: list[GeminiKey] = []
+        self._current_idx: int = 0
+        self._initialized: bool = False
+        self._genai = None
+        self._genai_types = None
+        # Quotas épuisés par paire (key_id, model) pour éviter de désactiver
+        # une clé globalement quand seul un modèle précis atteint son quota.
+        self._exhausted_pairs: set[tuple[str, str]] = set()
+
+        # Modèle primaire historique (compatibilité)
+        self._model_primary: str = config.get("gemini.model_primary", "gemini-2.5-flash")
+        self._model_list: List[str] = self._resolve_model_list()
+
+        self._rpm: int = config.get("gemini.rate_limit.requests_per_minute", 8)
+        self._max_retries: int = config.get("gemini.rate_limit.max_retries", 3)
+        self._retry_after: int = config.get("gemini.rate_limit.retry_after_seconds", 10)
+        self._last_call_time: float = 0.0
+
+        if not lazy:
+            self._ensure_initialized()
+
+    def _resolve_model_list(self) -> List[str]:
+        """Construit la liste ordonnée et dédupliquée des modèles à tester."""
+        env_list = os.environ.get("GEMINI_MODEL_LIST")
+        cfg_list = config.get("gemini.model_list")
+        models: List[str] = []
+
+        if env_list:
+            models = [m.strip() for m in env_list.split(",") if m.strip()]
+        elif cfg_list:
+            if isinstance(cfg_list, str):
+                models = [m.strip() for m in cfg_list.split(",") if m.strip()]
+            elif isinstance(cfg_list, list):
+                models = [m.strip() for m in cfg_list if isinstance(m, str) and m.strip()]
+
+        if not models:
+            models = [self._model_primary]
+
+        fallback = config.get("gemini.model_fallback")
+        if isinstance(fallback, str) and fallback.strip() and fallback.strip() not in models:
+            models.append(fallback.strip())
+
+        # Déduplication en préservant l'ordre
+        deduped: List[str] = []
+        for m in models:
+            if m not in deduped:
+                deduped.append(m)
+        return deduped
+
+    def _ensure_initialized(self) -> None:
+        """Charge les clés d'environnement et le SDK google-genai à la demande."""
+        if self._initialized:
+            return
+
         key1 = os.environ.get("GEMINI_API_KEY_1") or os.environ.get("GEMINI_API_KEY")
         key2 = os.environ.get("GEMINI_API_KEY_2")
 
-        self._keys: list[GeminiKey] = []
-
+        self._keys = []
         if key1:
             self._keys.append(GeminiKey(key_id="KEY1", value=key1))
         if key2 and key2 != key1:
@@ -58,32 +120,6 @@ class GeminiManager:
                 "Définissez GEMINI_API_KEY_1 (et optionnellement GEMINI_API_KEY_2)."
             )
 
-        self._current_idx: int = 0
-        # modèle primaire historique (compatibilité)
-        self._model_primary: str = config.get("gemini.model_primary", "gemini-2.5-flash")
-        # Nouvelle configuration : liste de modèles à tester en cascade
-        env_list = os.environ.get("GEMINI_MODEL_LIST")
-        cfg_list = config.get("gemini.model_list")
-        models: List[str] = []
-        if env_list:
-            models = [m.strip() for m in env_list.split(",") if m.strip()]
-        elif cfg_list:
-            # config peut être une string CSV ou une liste
-            if isinstance(cfg_list, str):
-                models = [m.strip() for m in cfg_list.split(",") if m.strip()]
-            elif isinstance(cfg_list, list):
-                models = [m for m in cfg_list if isinstance(m, str) and m.strip()]
-        # Si rien configuré, tomber sur le modèle primaire historique
-        if not models:
-            models = [self._model_primary]
-        self._model_list: List[str] = models
-
-        self._rpm: int = config.get("gemini.rate_limit.requests_per_minute", 8)
-        self._max_retries: int = config.get("gemini.rate_limit.max_retries", 3)
-        self._retry_after: int = config.get("gemini.rate_limit.retry_after_seconds", 10)
-        self._last_call_time: float = 0.0
-
-        # Import du nouveau SDK ici pour un message d'erreur clair si absent
         try:
             from google import genai
             from google.genai import types as genai_types
@@ -95,12 +131,17 @@ class GeminiManager:
                 "Exécutez : pip install google-genai"
             )
 
-        logger.info(f"✅ GeminiManager initialisé — {len(self._keys)} clé(s) — modèles: {self._model_list}")
+        self._model_list = self._resolve_model_list()
+        self._initialized = True
+        logger.info(
+            f"✅ GeminiManager initialisé — {len(self._keys)} clé(s) — modèles: {self._model_list}"
+        )
 
     # ── Propriétés ────────────────────────────────────────────
 
     @property
     def _current_key(self) -> GeminiKey:
+        self._ensure_initialized()
         return self._keys[self._current_idx]
 
     @property
@@ -119,7 +160,20 @@ class GeminiManager:
 
     def _get_client(self, key_value: str):
         """Crée un client genai avec la clé donnée."""
+        self._ensure_initialized()
         return self._genai.Client(api_key=key_value)
+
+    # ── Construction liste modèles candidates ─────────────────
+
+    def _build_candidate_models(self, model: Optional[str]) -> List[str]:
+        """
+        Retourne la liste des modèles à essayer en cascade.
+        Si `model` est précisé, il est testé en premier suivi des autres
+        modèles configurés en fallback (ne court-circuite plus la cascade).
+        """
+        if model:
+            return [model] + [m for m in self._model_list if m != model]
+        return list(self._model_list)
 
     # ── Appel principal ───────────────────────────────────────
 
@@ -133,36 +187,36 @@ class GeminiManager:
         use_search: bool = False,
     ) -> Optional[str]:
         """
-        Appelle Gemini avec rotation automatique si quota épuisé.
+        Appelle Gemini avec rotation automatique de clés et cascade de modèles.
 
         Args:
             prompt: Texte du prompt (str) ou contenu Gemini
-            model: Modèle à utiliser (défaut : config)
+            model: Modèle prioritaire (défaut : model_list de config.yaml)
             temperature: Température
             max_output_tokens: Tokens max
-            extra_contents: Contenus supplémentaires (ex: fichier uploadé)
+            extra_contents: Contenus supplémentaires (ex: Part inline ou fichier uploadé)
             use_search: Active Google Search grounding
 
         Returns:
             Texte de la réponse ou None si échec complet
         """
-        # Construire la liste de modèles candidates : priorité argument > env/cfg list
-        if model:
-            candidate_models = [model]
-        else:
-            candidate_models = list(self._model_list)
+        self._ensure_initialized()
+        candidate_models = self._build_candidate_models(model)
 
-        # Tenter chaque modèle en cascade
         for target_model in candidate_models:
             logger.info(f"🔄 Tentative d'appel avec le modèle '{target_model}'")
 
-            for attempt in range(self._max_retries * len(self._keys)):
-                key = self._current_key
+            max_attempts = max(1, self._max_retries * len(self._keys))
+            non_quota_errors = 0
 
-                if not key.active:
-                    if not self._switch_key("Clé désactivée"):
-                        break
-                    continue
+            for attempt in range(max_attempts):
+                key = self._select_key_for_model(target_model)
+                if key is None:
+                    log_warning(
+                        f"[GeminiManager] Toutes les clés épuisées pour '{target_model}' "
+                        "— passage au modèle suivant"
+                    )
+                    break
 
                 try:
                     self._rate_limit_wait()
@@ -181,45 +235,64 @@ class GeminiManager:
 
                 except Exception as e:
                     err_str = str(e)
-                    is_quota = "429" in err_str or "RESOURCE_EXHAUSTED" in err_str
-                    is_unavailable = "503" in err_str or "UNAVAILABLE" in err_str
-                    is_not_found = "404" in err_str or "no longer available" in err_str or "not found" in err_str
+                    err_lower = err_str.lower()
+                    is_quota = (
+                        "429" in err_str
+                        or "resource_exhausted" in err_lower
+                        or "quota" in err_lower
+                    )
+                    is_unavailable = "503" in err_str or "unavailable" in err_lower
+                    is_not_found = (
+                        "404" in err_str
+                        or "no longer available" in err_lower
+                        or "not found" in err_lower
+                        or "not_found" in err_lower
+                    )
 
                     if is_quota:
-                        log_warning(f"[GeminiManager] Quota épuisé sur {key.key_id}")
-                        key.active = False
-                        key.last_error = "QUOTA_EXHAUSTED"
+                        log_warning(
+                            f"[GeminiManager] Quota épuisé sur {key.key_id} pour '{target_model}'"
+                        )
+                        self._exhausted_pairs.add((key.key_id, target_model))
+                        key.last_error = f"QUOTA_EXHAUSTED ({target_model})"
                         key.last_error_time = time.time()
+                        # Si toutes les paires de cette clé sur tous les modèles sont épuisées
+                        if all((key.key_id, m) in self._exhausted_pairs for m in candidate_models):
+                            key.active = False
 
-                        if not self._switch_key("Quota épuisé"):
-                            log_error("[GeminiManager] Toutes les clés épuisées — mode statique")
-                            return None
+                        if not self._switch_key_for_model(target_model, "Quota épuisé"):
+                            log_warning(
+                                f"[GeminiManager] Toutes les clés épuisées pour '{target_model}'"
+                            )
+                            break
 
                     elif is_not_found:
-                        # Modèle non disponible pour le compte/clé. Passer au modèle suivant.
-                        log_warning(f"[GeminiManager] Modèle '{target_model}' non disponible (404). Passage au modèle suivant.")
-                        # Ne marquer aucune clé comme KO ici ; on suppose que le problème vient du modèle
-                        break  # sortir de la boucle attempts et essayer le modèle suivant
+                        log_warning(
+                            f"[GeminiManager] Modèle '{target_model}' non disponible (404). "
+                            "Passage au modèle suivant."
+                        )
+                        break
 
                     elif is_unavailable:
                         wait = self._retry_after * (attempt + 1)
-                        log_warning(f"[GeminiManager] Service indisponible, attente {wait}s")
+                        log_warning(f"[GeminiManager] Service indisponible (503), attente {wait}s")
                         time.sleep(wait)
 
                     else:
-                        # Erreur non-quota: retenter sur la même clé jusqu'à max_retries, puis abandonner ce modèle
+                        non_quota_errors += 1
                         log_error(f"[GeminiManager] Erreur inattendue ({key.key_id}) : {e}")
-                        if attempt < self._max_retries - 1:
+                        if non_quota_errors < self._max_retries:
                             time.sleep(self._retry_after)
                             continue
-                        log_warning(f"[GeminiManager] Abandon du modèle '{target_model}' après erreurs inattendues; essai modèle suivant")
+                        log_warning(
+                            f"[GeminiManager] Abandon du modèle '{target_model}' "
+                            "après erreurs inattendues; essai modèle suivant"
+                        )
                         break
 
-            # fin boucle attempts pour un modèle donné
             logger.info(f"→ Modèle '{target_model}' épuisé ou indisponible, essai modèle suivant")
 
-        # Après avoir essayé tous les modèles
-        log_error("[GeminiManager] Extraction échouée — aucun modèle utilisable trouvé")
+        log_error("[GeminiManager] Appel échoué — aucun modèle utilisable trouvé")
         return None
 
     def _do_call(
@@ -235,24 +308,21 @@ class GeminiManager:
         """Effectue l'appel Gemini réel avec le nouveau SDK."""
         client = self._get_client(key.value)
 
-        generation_config = self._genai_types.GenerateContentConfig(
-            temperature=temperature,
-            max_output_tokens=max_output_tokens,
-        )
+        config_kwargs: dict[str, Any] = {
+            "temperature": temperature,
+            "max_output_tokens": max_output_tokens,
+        }
+        if use_search:
+            config_kwargs["tools"] = [
+                self._genai_types.Tool(google_search=self._genai_types.GoogleSearch())
+            ]
 
-        # Construire les contenus
+        generation_config = self._genai_types.GenerateContentConfig(**config_kwargs)
+
         if extra_contents:
-            contents = extra_contents + [prompt]
+            contents = list(extra_contents) + [prompt]
         else:
             contents = prompt
-
-        # Ajout Google Search si demandé
-        if use_search:
-            generation_config = self._genai_types.GenerateContentConfig(
-                temperature=temperature,
-                max_output_tokens=max_output_tokens,
-                tools=[self._genai_types.Tool(google_search=self._genai_types.GoogleSearch())],
-            )
 
         response = client.models.generate_content(
             model=model,
@@ -260,7 +330,6 @@ class GeminiManager:
             config=generation_config,
         )
 
-        # Extraction texte robuste (le tool use peut supprimer response.text)
         text = self._extract_text(response)
         if not text:
             raise ValueError("Réponse Gemini vide ou sans texte")
@@ -268,14 +337,12 @@ class GeminiManager:
 
     def _extract_text(self, response) -> Optional[str]:
         """Extrait le texte d'une réponse Gemini de manière robuste."""
-        # Cas simple
         try:
             if response.text and response.text.strip():
                 return response.text.strip()
         except Exception:
             pass
 
-        # Parcours des candidates → parts (cas tool_use)
         try:
             for candidate in (response.candidates or []):
                 content = getattr(candidate, "content", None)
@@ -293,47 +360,85 @@ class GeminiManager:
 
         return None
 
-    # ── Upload fichier ─────────────────────────────────────────
+    # ── Préparation / Upload fichier ───────────────────────────
+
+    def make_file_part(self, file_path: str, mime_type: str = "application/pdf"):
+        """
+        Prépare un contenu fichier pour Gemini.
+        - Si taille <= INLINE_FILE_MAX_BYTES (15 Mo) : retourne un Part inline
+          indépendant de la clé API (compatible rotation KEY1 → KEY2, 0 appel
+          Files API supplémentaire).
+        - Sinon : délègue à upload_file().
+
+        Returns:
+            Tuple (content_obj, is_uploaded_remote)
+        """
+        self._ensure_initialized()
+        path = Path(file_path)
+        size = path.stat().st_size
+        if size <= INLINE_FILE_MAX_BYTES and hasattr(self._genai_types, "Part"):
+            data = path.read_bytes()
+            part = self._genai_types.Part.from_bytes(data=data, mime_type=mime_type)
+            return part, False
+
+        uploaded = self.upload_file(file_path, mime_type=mime_type)
+        return uploaded, True
 
     def upload_file(self, file_path: str, mime_type: str = "application/pdf"):
         """
-        Upload un fichier vers Gemini Files API.
+        Upload un fichier vers Gemini Files API avec rotation de clés en cas de 429.
 
         Returns:
             Objet fichier uploadé (à passer dans extra_contents)
         """
-        key = self._current_key
-        client = self._get_client(key.value)
+        self._ensure_initialized()
+        last_exc: Optional[Exception] = None
 
-        self._rate_limit_wait()
+        for _ in range(len(self._keys)):
+            key = self._current_key
+            client = self._get_client(key.value)
+            try:
+                self._rate_limit_wait()
+                with open(file_path, "rb") as f:
+                    uploaded = client.files.upload(
+                        file=f,
+                        config=self._genai_types.UploadFileConfig(mime_type=mime_type),
+                    )
 
-        with open(file_path, "rb") as f:
-            uploaded = client.files.upload(
-                file=f,
-                config=self._genai_types.UploadFileConfig(mime_type=mime_type),
-            )
+                max_wait = 60
+                waited = 0
+                while getattr(uploaded, "state", None) and uploaded.state.name == "PROCESSING":
+                    time.sleep(2)
+                    waited += 2
+                    uploaded = client.files.get(name=uploaded.name)
+                    if waited > max_wait:
+                        raise TimeoutError(f"PDF toujours en traitement après {max_wait}s")
 
-        # Attendre le traitement
-        import time as _time
-        max_wait = 60
-        waited = 0
-        while getattr(uploaded, "state", None) and uploaded.state.name == "PROCESSING":
-            _time.sleep(2)
-            waited += 2
-            uploaded = client.files.get(name=uploaded.name)
-            if waited > max_wait:
-                raise TimeoutError(f"PDF toujours en traitement après {max_wait}s")
+                if getattr(uploaded, "state", None) and uploaded.state.name == "FAILED":
+                    raise RuntimeError("Traitement PDF échoué par Gemini Files API")
 
-        if getattr(uploaded, "state", None) and uploaded.state.name == "FAILED":
-            raise RuntimeError("Traitement PDF échoué par Gemini Files API")
+                self._last_call_time = time.time()
+                key.calls_today += 1
+                return uploaded
 
-        self._last_call_time = time.time()
-        key.calls_today += 1
-        return uploaded
+            except Exception as e:
+                last_exc = e
+                err_lower = str(e).lower()
+                if "429" in err_lower or "resource_exhausted" in err_lower or "quota" in err_lower:
+                    log_warning(f"[GeminiManager] Upload quota épuisé sur {key.key_id}")
+                    if self._switch_key("Quota upload épuisé"):
+                        continue
+                raise
+
+        if last_exc:
+            raise last_exc
+        raise RuntimeError("Aucune clé disponible pour upload_file")
 
     def delete_file(self, uploaded_file) -> None:
         """Supprime un fichier uploadé pour libérer le quota Files API."""
         try:
+            if not getattr(uploaded_file, "name", None):
+                return
             key = self._current_key
             client = self._get_client(key.value)
             client.files.delete(name=uploaded_file.name)
@@ -342,6 +447,33 @@ class GeminiManager:
 
     # ── Rotation clés ─────────────────────────────────────────
 
+    def _select_key_for_model(self, model: str) -> Optional[GeminiKey]:
+        """Retourne une clé active non épuisée pour ce modèle, ou None."""
+        key = self._keys[self._current_idx]
+        if key.active and (key.key_id, model) not in self._exhausted_pairs:
+            return key
+        if self._switch_key_for_model(model, "Sélection clé disponible"):
+            return self._keys[self._current_idx]
+        return None
+
+    def _switch_key_for_model(self, model: str, reason: str) -> bool:
+        """Bascule sur la prochaine clé active et non épuisée pour `model`."""
+        prev_id = self._keys[self._current_idx].key_id
+        start = self._current_idx
+
+        for i in range(1, len(self._keys) + 1):
+            next_idx = (start + i) % len(self._keys)
+            cand = self._keys[next_idx]
+            if cand.active and (cand.key_id, model) not in self._exhausted_pairs:
+                self._current_idx = next_idx
+                if cand.key_id != prev_id:
+                    logger.info(
+                        f"🔄 [GeminiManager] Rotation : {prev_id} → {cand.key_id} ({reason})"
+                    )
+                return True
+
+        return False
+
     def _switch_key(self, reason: str) -> bool:
         """
         Bascule sur la prochaine clé active.
@@ -349,7 +481,7 @@ class GeminiManager:
         Returns:
             True si une clé active a été trouvée, False si toutes épuisées
         """
-        prev_id = self._current_key.key_id
+        prev_id = self._keys[self._current_idx].key_id
         start = self._current_idx
 
         for i in range(1, len(self._keys) + 1):
@@ -365,6 +497,7 @@ class GeminiManager:
 
     def reset_daily_quota(self) -> None:
         """Réinitialise les compteurs quotidiens (à appeler à minuit)."""
+        self._exhausted_pairs.clear()
         for key in self._keys:
             key.calls_today = 0
             key.active = True
@@ -375,6 +508,8 @@ class GeminiManager:
 
     def _rate_limit_wait(self) -> None:
         """Attend si nécessaire pour respecter les RPM."""
+        if self._rpm <= 0 or self._last_call_time <= 0:
+            return
         min_interval = 60.0 / self._rpm
         elapsed = time.time() - self._last_call_time
         if elapsed < min_interval:
@@ -383,5 +518,6 @@ class GeminiManager:
             time.sleep(wait)
 
 
-# Instance globale unique
-gemini_manager = GeminiManager()
+# Instance globale unique (initialisation paresseuse pour ne pas bloquer
+# les modules qui ne nécessitent pas Gemini, comme AgentH ou les tests).
+gemini_manager = GeminiManager(lazy=True)

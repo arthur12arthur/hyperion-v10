@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime / local artifacts
+data/cache/
+data/backups/
+data/*.db
+logs/
+outputs/
+
+# Secrets / credentials
+.env
+.env.*
+config/firebase_credentials.json

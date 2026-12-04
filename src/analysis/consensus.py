@@ -210,8 +210,8 @@ class ExternalConsensusBuilder:
             log_warning(
                 f"Zenserp HTTP {resp.status_code} (tentative {attempt}/2) : {body_excerpt}"
             )
-            if resp.status_code == 500 and attempt == 1:
-                time.sleep(5)  # 500 générique : souvent transitoire, on retente une fois
+            if resp.status_code in (429, 500, 502, 503, 504) and attempt == 1:
+                time.sleep(5)  # Erreur transitoire : on retente une fois
                 continue
             break
 
@@ -267,6 +267,36 @@ RÉSULTATS DE RECHERCHE :
         )
 
 
+    _CANONICAL_SOURCES: dict[str, str] = {
+        "paris-turf": "Paris-Turf",
+        "paristurf": "Paris-Turf",
+        "equidia": "Equidia",
+        "zone-turf": "Zone-Turf",
+        "zoneturf": "Zone-Turf",
+        "geny": "Geny",
+        "genybet": "Genybet",
+        "turfoo": "Turfoo",
+        "turf-fr": "Turf-fr",
+        "turffr": "Turf-fr",
+        "turfomania": "Turfomania",
+        "canalturf": "CanalTurf",
+        "zeturf": "Zeturf",
+        "ruedesjoueurs": "RueDesJoueurs",
+        "pmu": "PMU",
+    }
+
+    @classmethod
+    def _normalize_source_name(cls, nom: str) -> str:
+        """Unifie la casse/variantes de noms des sources externes connues."""
+        cleaned = nom.strip()
+        key = re.sub(r"\.(com|fr|net|org)$", "", cleaned.lower())
+        key_compact = re.sub(r"[\s_\-]+", "", key)
+        if key in cls._CANONICAL_SOURCES:
+            return cls._CANONICAL_SOURCES[key]
+        if key_compact in cls._CANONICAL_SOURCES:
+            return cls._CANONICAL_SOURCES[key_compact]
+        return cleaned
+
     def _parse(self, text: str) -> list[dict[str, Any]]:
         """Parse la réponse JSON du consensus externe."""
         if not text:
@@ -289,19 +319,29 @@ RÉSULTATS DE RECHERCHE :
 
         sources_valid = []
         for s in data.get("sources", []):
+            if not isinstance(s, dict):
+                continue
             nom = s.get("nom")
             top5 = s.get("top5", [])
             if not nom or not isinstance(top5, list) or len(top5) == 0:
                 continue
-            # Forcer entiers
-            top5_int = []
+            # Forcer entiers positifs uniques en préservant l'ordre
+            top5_int: list[int] = []
+            seen: set[int] = set()
             for x in top5:
                 try:
-                    top5_int.append(int(x))
+                    n = int(x)
+                    if n > 0 and n not in seen:
+                        seen.add(n)
+                        top5_int.append(n)
                 except (ValueError, TypeError):
                     pass
             if top5_int:
-                sources_valid.append({"source": nom, "url": s.get("url", ""), "top5": top5_int})
+                sources_valid.append({
+                    "source": self._normalize_source_name(str(nom)),
+                    "url": s.get("url", ""),
+                    "top5": top5_int[:5],
+                })
 
         return sources_valid
 
@@ -376,34 +416,49 @@ class MetaFusion:
         consensus_borda: list[int],                # Sortie InternalConsensus['consensus_borda']
         external_aggregation: dict[str, Any],      # Sortie ExternalConsensus.collect()
         simulations: list[dict[str, Any]],         # Sortie MonteCarlo['simulations']
+        mc_statistiques: Optional[dict[int, dict[str, Any]]] = None,
     ) -> list[dict[str, Any]]:
         """
         Retourne le Top 5 final méta-fusionné.
+
+        Règle fondamentale respectée :
+        - Le classement repose sur le consensus interne (Monte Carlo + Borda).
+        - Les sources externes ajustent uniquement le méta-score de confiance.
+        - Si aucune source externe n'est disponible, le méta-score reflète
+          directement la confiance interne (sans pénalité artificielle × 0.55).
 
         Returns:
             Liste de 5 dicts : {position, numero, nom, meta_score, robuste, ...}
         """
         log_processing("🔀 Méta-fusion consensus interne/externe")
 
-        # Pool de candidats : union MC + Borda + top 3 externe
+        mc_stats = mc_statistiques or {}
+        mc_by_num = {int(c["numero"]): c for c in consensus_mc}
+
+        # Pool de candidats : consensus interne uniquement (MC + Borda)
         candidats: set[int] = set()
         for ch in consensus_mc:
             candidats.add(int(ch["numero"]))
         for num in consensus_borda[:5]:
-            candidats.add(num)
-        ext_stats = external_aggregation.get("chevaux_stats", {})
-        for num in external_aggregation.get("consensus_externe", [])[:3]:
-            candidats.add(num)
+            candidats.add(int(num))
 
-        log_processing(f"🎯 {len(candidats)} candidats pour méta-fusion")
+        ext_stats = external_aggregation.get("chevaux_stats", {}) if external_aggregation else {}
+        has_external = bool(ext_stats)
+
+        borda_rank = {int(num): idx for idx, num in enumerate(consensus_borda[:5])}
+
+        log_processing(f"🎯 {len(candidats)} candidats internes pour méta-fusion")
 
         # Calcul méta-score par candidat
         meta_scores: list[dict] = []
         for num in candidats:
-            s_mc = self._get_mc_score(num, consensus_mc)
+            s_mc = self._get_mc_score(num, consensus_mc, mc_stats)
             s_ext = self._get_ext_score(num, ext_stats)
-            meta = round(s_mc * self.w_internal + s_ext * self.w_external, 3)
-            nom = self._get_nom(num, consensus_mc)
+            if has_external:
+                meta = round(s_mc * self.w_internal + s_ext * self.w_external, 3)
+            else:
+                meta = round(s_mc, 3)
+            nom = self._get_nom(num, consensus_mc, mc_stats)
 
             meta_scores.append({
                 "numero": num,
@@ -412,23 +467,25 @@ class MetaFusion:
                 "score_externe": s_ext,
                 "meta_score": meta,
                 "robuste": meta >= self.threshold_robuste,
+                "_borda_rank": borda_rank.get(num, 99),
             })
 
-        meta_scores.sort(key=lambda x: x["meta_score"], reverse=True)
+        # Classement déterminé par le consensus interne (score_mc desc, puis rang Borda asc)
+        meta_scores.sort(key=lambda x: (-x["score_mc"], x["_borda_rank"]))
 
-        # Tie-breaking pairwise
+        # Tie-breaking pairwise (sur scores internes proches)
         if self.use_pairwise:
             meta_scores = self._pairwise_tiebreak(meta_scores, simulations)
 
         # Top 5 final
         top5: list[dict[str, Any]] = []
         for i, ch in enumerate(meta_scores[:5], start=1):
-            # Enrichir avec les données complètes du cheval MC
-            mc_data = next((c for c in consensus_mc if int(c["numero"]) == ch["numero"]), {})
+            num = ch["numero"]
+            mc_data = mc_by_num.get(num) or mc_stats.get(num) or {}
             top5.append({
                 **mc_data,
                 "position": i,
-                "numero": ch["numero"],
+                "numero": num,
                 "nom": ch["nom"],
                 "meta_score": ch["meta_score"],
                 "robuste": ch["robuste"],
@@ -443,20 +500,35 @@ class MetaFusion:
 
     # ── Helpers ───────────────────────────────────────────────
 
-    def _get_mc_score(self, num: int, consensus_mc: list[dict]) -> float:
+    def _get_mc_score(
+        self,
+        num: int,
+        consensus_mc: list[dict],
+        mc_stats: Optional[dict[int, dict]] = None,
+    ) -> float:
         for ch in consensus_mc:
             if int(ch["numero"]) == num:
                 return float(ch.get("confiance_mc", ch.get("win_prob", 0.0)))
+        if mc_stats and num in mc_stats:
+            st = mc_stats[num]
+            return float(st.get("confiance_mc", st.get("win_prob", 0.0)))
         return 0.0
 
     def _get_ext_score(self, num: int, ext_stats: dict) -> float:
         s = ext_stats.get(num, {})
         return float(s.get("external_frequency", 0.0))
 
-    def _get_nom(self, num: int, consensus_mc: list[dict]) -> str:
+    def _get_nom(
+        self,
+        num: int,
+        consensus_mc: list[dict],
+        mc_stats: Optional[dict[int, dict]] = None,
+    ) -> str:
         for ch in consensus_mc:
-            if int(ch["numero"]) == num:
-                return str(ch.get("nom", f"Cheval {num}"))
+            if int(ch["numero"]) == num and ch.get("nom"):
+                return str(ch["nom"])
+        if mc_stats and num in mc_stats and mc_stats[num].get("nom"):
+            return str(mc_stats[num]["nom"])
         return f"Cheval {num}"
 
     def _pairwise_tiebreak(
@@ -465,7 +537,7 @@ class MetaFusion:
         simulations: list[dict],
     ) -> list[dict]:
         """
-        Tie-breaking : si écart < 0.05, compter qui bat qui
+        Tie-breaking : si écart de score interne < 0.05, compter qui bat qui
         dans les simulations Monte Carlo.
         """
         n = len(meta_scores)
@@ -473,7 +545,7 @@ class MetaFusion:
             for j in range(i + 1, n):
                 ch1 = meta_scores[i]
                 ch2 = meta_scores[j]
-                if abs(ch1["meta_score"] - ch2["meta_score"]) >= 0.05:
+                if abs(ch1["score_mc"] - ch2["score_mc"]) >= 0.05:
                     continue
 
                 w1 = w2 = 0

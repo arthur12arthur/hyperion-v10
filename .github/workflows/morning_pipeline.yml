@@ -1,6 +1,6 @@
 # ═══════════════════════════════════════════════════════════════
 #  HYPERION V10 — Pipeline Matin (GitHub Actions)
-#  Déclenchement : 09h00 UTC (= 09h00 heure Burkina Faso UTC+0)
+#  Déclenchement : 09h17 UTC (= 09h17 heure Burkina Faso UTC+0)
 #  Runner : ubuntu-latest | Python 3.11
 # ═══════════════════════════════════════════════════════════════
 
@@ -8,11 +8,8 @@ name: Hyperion V10 — Pipeline Matin
 
 on:
   schedule:
-    # ┌──────── minute (0-59)
-    # │  ┌───── heure  (0-23 UTC)
-    # │  │  ┌── jour   (* = tous)
-    # 0  9  *  *  * → 09h00 UTC chaque jour
-    - cron: "0 9 * * *"
+    # Minute hors pic (:17) pour limiter les retards de file GitHub Actions
+    - cron: "17 9 * * *"
 
   # Déclenchement manuel avec paramètres
   workflow_dispatch:
@@ -42,11 +39,11 @@ jobs:
     steps:
       # ── 1. Checkout ───────────────────────────────────────
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # ── 2. Setup Python ───────────────────────────────────
       - name: Setup Python ${{ env.PYTHON_VERSION }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: "pip"
@@ -59,17 +56,21 @@ jobs:
 
       # ── 4. Vérification des secrets ───────────────────────
       - name: Verify required secrets
+        env:
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           echo "🔍 Vérification des secrets..."
           missing=0
-          if [ -z "${{ secrets.GEMINI_API_KEY_1 }}" ]; then
+          if [ -z "$GEMINI_API_KEY_1" ]; then
             echo "❌ GEMINI_API_KEY_1 manquant"
             missing=1
           fi
-          if [ -z "${{ secrets.TELEGRAM_BOT_TOKEN }}" ]; then
+          if [ -z "$TELEGRAM_BOT_TOKEN" ]; then
             echo "⚠️  TELEGRAM_BOT_TOKEN manquant (mode console)"
           fi
-          if [ -z "${{ secrets.TELEGRAM_CHAT_ID }}" ]; then
+          if [ -z "$TELEGRAM_CHAT_ID" ]; then
             echo "⚠️  TELEGRAM_CHAT_ID manquant (mode console)"
           fi
           if [ "$missing" -eq 1 ]; then
@@ -92,28 +93,23 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
           ZENSERP_API_KEY: ${{ secrets.ZENSERP_API_KEY }}
+          INPUT_TARGET_DATE: ${{ github.event.inputs.target_date }}
+          INPUT_TEST_MODE: ${{ github.event.inputs.test_mode }}
         run: |
-          # Construire les arguments CLI
-          ARGS=""
+          ARGS=()
 
-          # Date cible (workflow_dispatch ou date du jour)
-          if [ -n "${{ github.event.inputs.target_date }}" ]; then
-            ARGS="$ARGS --date ${{ github.event.inputs.target_date }}"
+          if [ -n "$INPUT_TARGET_DATE" ]; then
+            ARGS+=(--date "$INPUT_TARGET_DATE")
           fi
 
-          # Mode test
-          if [ "${{ github.event.inputs.test_mode }}" = "true" ]; then
-            ARGS="$ARGS --test"
+          if [ "$INPUT_TEST_MODE" = "true" ]; then
+            ARGS+=(--test)
           fi
 
-          echo "🚀 Lancement : python main.py $ARGS"
-          python main.py $ARGS
+          echo "🚀 Lancement : python main.py ${ARGS[*]}"
+          python main.py "${ARGS[@]}"
 
       # ── 6bis. Sauvegarde des prédictions dans le dépôt ────
-      #
-      # Remplace Firebase (qui exige désormais une carte bancaire) : les
-      # prédictions du matin sont commitées dans backup/, que le job du
-      # soir récupère simplement via son propre checkout.
       - name: Commit predictions to repo
         if: always()
         run: |
@@ -124,14 +120,14 @@ jobs:
             echo "ℹ️  Rien à commiter (aucune prédiction générée)"
           else
             git commit -m "chore: prédictions du $(date -u '+%Y-%m-%d')"
-            git pull --rebase origin main
+            git pull --rebase --autostash origin main
             git push origin HEAD:main
           fi
 
       # ── 7. Upload artefacts (logs + outputs) ─────────────
       - name: Upload pipeline artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hyperion-morning-${{ github.run_id }}
           path: |

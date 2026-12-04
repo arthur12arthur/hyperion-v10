@@ -9,6 +9,7 @@ Import : import firebase_admin
 
 import json
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
@@ -226,6 +227,19 @@ class FirebaseManager:
         # Fallback local
         return self._load_local("predictions", date_str)
 
+    def has_evaluation(self, date_str: str) -> bool:
+        """Vérifie si une évaluation a déjà été enregistrée pour cette date."""
+        if self._initialized and self._db:
+            try:
+                doc = self._db.collection("evaluations").document(date_str).get()
+                if doc.exists:
+                    return True
+            except Exception as e:
+                log_warning(f"Firebase check évaluation échoué : {e} — fallback local")
+
+        path = self._backup_dir / "evaluations" / date_str / "eval.json"
+        return path.exists()
+
     def load_results(self, date_str: str) -> dict[str, Any]:
         """Charge les résultats d'une date."""
         if self._initialized and self._db:
@@ -321,12 +335,19 @@ class FirebaseManager:
 
     # ── Fallback local JSON ───────────────────────────────────
 
+    @staticmethod
+    def _sanitize_filename(name: str) -> str:
+        """Nettoie un identifiant pour qu'il soit un nom de fichier sûr."""
+        safe = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "_", str(name)).strip(" .")
+        return safe or "doc"
+
     def _save_local(self, collection: str, date_str: str, doc_id: str, data: dict) -> bool:
         """Sauvegarde JSON locale de secours."""
         try:
             folder = self._backup_dir / collection / date_str
             folder.mkdir(parents=True, exist_ok=True)
-            path = folder / f"{doc_id}.json"
+            safe_id = self._sanitize_filename(doc_id)
+            path = folder / f"{safe_id}.json"
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
             logger.info(f"Backup local : {path}")
