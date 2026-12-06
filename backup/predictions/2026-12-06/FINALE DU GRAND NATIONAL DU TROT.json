@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-06",
+  "course_id": "FINALE DU GRAND NATIONAL DU TROT",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 4,
+  "is_lonab": true,
+  "predicted_top5": [
+    4,
+    9,
+    5,
+    1,
+    3
+  ],
+  "predicted_winner": 4,
+  "top5_details": [
+    {
+      "numero": 4,
+      "nom": "KATCHI QUICK",
+      "meta_score": 0.812,
+      "win_prob": 0.4023,
+      "robuste": true
+    },
+    {
+      "numero": 9,
+      "nom": "IBISCUS MAN",
+      "meta_score": 0.747,
+      "win_prob": 0.307,
+      "robuste": false
+    },
+    {
+      "numero": 5,
+      "nom": "LASKO DES BROUSSES",
+      "meta_score": 0.451,
+      "win_prob": 0.1027,
+      "robuste": false
+    },
+    {
+      "numero": 1,
+      "nom": "KIKA JOSSELYN",
+      "meta_score": 0.484,
+      "win_prob": 0.1159,
+      "robuste": false
+    },
+    {
+      "numero": 3,
+      "nom": "LORD DELO",
+      "meta_score": 0.281,
+      "win_prob": 0.0499,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 4,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-12-06T17:54:01.034741"
+}
