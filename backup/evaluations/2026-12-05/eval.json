@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-05",
+  "day_number": 65,
+  "score_top1_jour": 0.0,
+  "score_top3_jour": 0.6667,
+  "running_top1": 0.0769,
+  "running_top3": 0.2411,
+  "details": {
+    "courses": [
+      {
+        "course_id": "PRIX DE SAINT-GEORGES DE DIDONNE",
+        "is_lonab": true,
+        "predicted_winner": 6,
+        "official_winner": 11,
+        "top1_correct": false,
+        "top3_score": 2,
+        "external_results": []
+      }
+    ]
+  },
+  "saved_at": "2026-12-06T01:02:39.235527"
+}

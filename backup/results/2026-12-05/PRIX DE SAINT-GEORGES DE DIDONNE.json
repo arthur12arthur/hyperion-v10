@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-05",
+  "course_id": "PRIX DE SAINT-GEORGES DE DIDONNE",
+  "ordre_arrivee": [
+    11,
+    15,
+    13,
+    1,
+    6,
+    12,
+    2,
+    14,
+    7,
+    10,
+    3,
+    8,
+    9
+  ],
+  "gagnant_numero": 11,
+  "gagnant_nom": "JERENAL D'HAMELINE",
+  "top3": [
+    11,
+    15,
+    13
+  ],
+  "saved_at": "2026-12-06T01:02:39.234932"
+}
