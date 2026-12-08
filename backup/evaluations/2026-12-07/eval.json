@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-07",
+  "day_number": 67,
+  "score_top1_jour": 0.0,
+  "score_top3_jour": 0.3333,
+  "running_top1": 0.0895,
+  "running_top3": 0.2439,
+  "details": {
+    "courses": [
+      {
+        "course_id": "PRIX LES MATHES-LA PALMYRE",
+        "is_lonab": true,
+        "predicted_winner": 16,
+        "official_winner": 4,
+        "top1_correct": false,
+        "top3_score": 1,
+        "external_results": []
+      }
+    ]
+  },
+  "saved_at": "2026-12-08T06:29:29.029719"
+}

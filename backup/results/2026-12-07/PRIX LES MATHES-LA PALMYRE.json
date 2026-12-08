@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-07",
+  "course_id": "PRIX LES MATHES-LA PALMYRE",
+  "ordre_arrivee": [
+    4,
+    16,
+    12,
+    14,
+    13,
+    8,
+    3,
+    10,
+    11,
+    2,
+    1,
+    5
+  ],
+  "gagnant_numero": 4,
+  "gagnant_nom": "LOCO FLIGNY",
+  "top3": [
+    4,
+    16,
+    12
+  ],
+  "saved_at": "2026-12-08T06:29:29.029067"
+}
