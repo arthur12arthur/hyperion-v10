@@ -1,7 +1,7 @@
 {
   "date": "2026-12-08",
-  "run_id": "20261208_115334",
-  "started_at": "2026-12-08T11:53:34.551020",
+  "run_id": "20261208_212357",
+  "started_at": "2026-12-08T21:23:57.159332",
   "nb_courses": 1,
   "nb_pronostics": 1,
   "errors": [],
@@ -260,9 +260,9 @@
           "borda_rank": 1,
           "position": 1,
           "robuste": true,
-          "meta_score": 0.989,
+          "meta_score": 0.994,
           "score_mc": 0.989,
-          "score_externe": 0.0
+          "score_externe": 1.0
         },
         {
           "numero": 2,
@@ -291,9 +291,9 @@
           "borda_rank": 2,
           "position": 2,
           "robuste": true,
-          "meta_score": 0.987,
+          "meta_score": 0.993,
           "score_mc": 0.987,
-          "score_externe": 0.0
+          "score_externe": 1.0
         },
         {
           "numero": 4,
@@ -322,9 +322,9 @@
           "borda_rank": 3,
           "position": 3,
           "robuste": false,
-          "meta_score": 0.573,
+          "meta_score": 0.765,
           "score_mc": 0.573,
-          "score_externe": 0.0
+          "score_externe": 1.0
         },
         {
           "numero": 8,
@@ -353,7 +353,7 @@
           "borda_rank": 4,
           "position": 4,
           "robuste": false,
-          "meta_score": 0.318,
+          "meta_score": 0.175,
           "score_mc": 0.318,
           "score_externe": 0.0
         },
@@ -384,9 +384,9 @@
           "borda_rank": 5,
           "position": 5,
           "robuste": false,
-          "meta_score": 0.127,
+          "meta_score": 0.52,
           "score_mc": 0.127,
-          "score_externe": 0.0
+          "score_externe": 1.0
         }
       ],
       "elimines": [],
@@ -442,18 +442,46 @@
             "cote_affichee": 5.0,
             "cote_theorique": 2.01,
             "ecart_pct": 1.488
+          },
+          {
+            "type": "FAVORI_ARTIFICIEL",
+            "niveau": "yellow",
+            "cheval_numero": 1,
+            "cheval_nom": "GISARO",
+            "message": "N°1 GISARO : hype artificielle possible — prob. interne 0% mais 100% sources externes",
+            "prob_internal": 0.001,
+            "freq_external": 1.0
+          },
+          {
+            "type": "FAVORI_ARTIFICIEL",
+            "niveau": "yellow",
+            "cheval_numero": 4,
+            "cheval_nom": "GENERAL DE CONNEE",
+            "message": "N°4 GENERAL DE CONNEE : hype artificielle possible — prob. interne 2% mais 100% sources externes",
+            "prob_internal": 0.016,
+            "freq_external": 1.0
+          },
+          {
+            "type": "FAVORI_ARTIFICIEL",
+            "niveau": "yellow",
+            "cheval_numero": 7,
+            "cheval_nom": "GITANO JACK",
+            "message": "N°7 GITANO JACK : hype artificielle possible — prob. interne 0% mais 100% sources externes",
+            "prob_internal": 0.0,
+            "freq_external": 1.0
           }
         ],
         "chevaux_suspects": [
           1,
           2,
           4,
+          7,
           8,
           14
         ],
-        "nb_signaux": 5,
+        "nb_signaux": 8,
         "mode_test": true,
-        "detected_at": "2026-12-08T11:53:51.057248"
+        "detected_at": "2026-12-08T21:24:26.684037"
       },
       "ev_kelly": {
         "chevaux": {
@@ -559,28 +587,82 @@
         ],
         "nb_value_bets": 2
       },
-      "rapport_gemini": "L'analyse de cette épreuve sur les 2100 mètres de Vincennes est dictée par la suprématie écrasante du favori logique, le numéro 14 HEAVEN D'ECAJEUL, qui affiche le score maximal d'HYPERION V10 (0.989) et une régularité incrustée dans sa musique récente pour s'imposer en cote d'estime (5.0). Face à cette base incontournable, le numéro 2 HORACE D'ARTHENAY se dresse comme le principal rival direct avec un profil mathématique très proche, tandis que le numéro 4 GENERAL DE CONNEE retient l'attention pour dynamiter les rapports à belle cote. Cependant, malgré la solidité apparente du duo de tête, le module HADES émet une alerte rouge formelle avec cinq signaux de danger, traduisant une volatilité accrue et un indice de confiance limité à 50%. Cette configuration incertaine et piégeuse incite à la prudence dans les stratégies de jeu. Il est donc vivement conseillé de privilégier un couplé gagnant-placé serré autour de nos deux premiers favoris, ou de tenter un trio réduit en combinant la base solide avec les outsiders ciblés.",
+      "rapport_gemini": "L'analyse de cette course disputée sur les 2100 mètres de Paris-Vincennes place le redoutable N°14 HEAVEN D'ECAJEUL en tête de notre sélection avec un score exceptionnel de 0.994 et une régularité manifeste dans sa forme récente. Juste derrière, le N°2 HORACE D'ARTHENAY s'impose comme un concurrent redoutable avec une cote séduisante de 9.0 et un profil technique très proche du favori. Plus en retrait dans la hiérarchie mathématique, le N°4 GENERAL DE CONNEE retient également l'attention comme un outsider capable de pimenter les rapports. Néanmoins, l'indice de confiance s'établit à un niveau modéré de 50%, d'autant que le module HADES émet une alerte rouge avec huit signaux de volatilité, trahissant un secteur hautement spéculatif. Dans ce contexte délicat, il conviendra de privilégier un couplé gagnant-placé resserré autour des deux bases incontournables, ou d'intégrer prudemment nos outsiders dans un jeu elargi en trio.",
       "external_aggregation": {
-        "chevaux_stats": {},
-        "consensus_externe": [],
-        "sources_detail": [],
-        "nb_sources": 0,
-        "qualite": "INDISPONIBLE"
+        "chevaux_stats": {
+          "2": {
+            "numero": 2,
+            "external_frequency": 1.0,
+            "external_score": 1.0,
+            "apparitions": 1,
+            "position_moyenne": 1.0
+          },
+          "14": {
+            "numero": 14,
+            "external_frequency": 1.0,
+            "external_score": 0.8,
+            "apparitions": 1,
+            "position_moyenne": 2.0
+          },
+          "1": {
+            "numero": 1,
+            "external_frequency": 1.0,
+            "external_score": 0.6,
+            "apparitions": 1,
+            "position_moyenne": 3.0
+          },
+          "4": {
+            "numero": 4,
+            "external_frequency": 1.0,
+            "external_score": 0.4,
+            "apparitions": 1,
+            "position_moyenne": 4.0
+          },
+          "7": {
+            "numero": 7,
+            "external_frequency": 1.0,
+            "external_score": 0.2,
+            "apparitions": 1,
+            "position_moyenne": 5.0
+          }
+        },
+        "consensus_externe": [
+          2,
+          14,
+          1,
+          4,
+          7
+        ],
+        "sources_detail": [
+          {
+            "source": "RueDesJoueurs",
+            "url": "https://www.google.com/goto?url=CAES4wEBxCJF187lzx-Q9rRm1rJIFXdAnweCVqWo-6DmIg8NoWLFUVdCJLJJwXJUmf4trtweZTsvgpjYm5UKqcbfcVbkMUfkcu7njoEu1xh_5sc9gZ9XAN7o61yFaGG-0jatoJiSIyfiQ1lL9uJ1pUpa3P2P2dX6kvoVhbmZ99V0jVndVsA3z8l6FnAQaDoWNQSeQqOA_nEHCgGGXxudhzxiUj8Ioo-nFeO5vrqNbc6GYI8j7WRnjXeB2uxfn_vOWjo20FEZwTzF62mX0ddcRYXd57xfkiv5kxm14WW9PeckYNmGEESZcA&gsessionid=dkuSqVyzgF6rLjoJ0vTqBWrPW4ybDC0vQpRG0Slau1I6egWlad7Q8A",
+            "top5": [
+              2,
+              14,
+              1,
+              4,
+              7
+            ]
+          }
+        ],
+        "qualite": "DISPONIBLE",
+        "nb_sources": 1
       },
       "mc_result": {
         "is_robust": true,
         "stability": 1.0,
         "total_simulations": 50000
       },
-      "generated_at": "2026-12-08T11:53:58.836345"
+      "generated_at": "2026-12-08T21:24:41.038660"
     }
   ],
   "test_mode": false,
-  "duration_sec": 30.3,
-  "finished_at": "2026-12-08T11:54:04.817118",
+  "duration_sec": 48.7,
+  "finished_at": "2026-12-08T21:24:45.844367",
   "quota_status": {
     "KEY1": {
-      "calls_today": 2,
+      "calls_today": 3,
       "active": true,
       "last_error": null
     },

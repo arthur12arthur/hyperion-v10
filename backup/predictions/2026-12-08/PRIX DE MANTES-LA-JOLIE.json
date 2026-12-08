@@ -17,42 +17,60 @@
     {
       "numero": 14,
       "nom": "HEAVEN D'ECAJEUL",
-      "meta_score": 0.989,
+      "meta_score": 0.994,
       "win_prob": 0.4987,
       "robuste": true
     },
     {
       "numero": 2,
       "nom": "HORACE D'ARTHENAY",
-      "meta_score": 0.987,
+      "meta_score": 0.993,
       "win_prob": 0.4792,
       "robuste": true
     },
     {
       "numero": 4,
       "nom": "GENERAL DE CONNEE",
-      "meta_score": 0.573,
+      "meta_score": 0.765,
       "win_prob": 0.0163,
       "robuste": false
     },
     {
       "numero": 8,
       "nom": "HERDUNO",
-      "meta_score": 0.318,
+      "meta_score": 0.175,
       "win_prob": 0.0046,
       "robuste": false
     },
     {
       "numero": 1,
       "nom": "GISARO",
-      "meta_score": 0.127,
+      "meta_score": 0.52,
       "win_prob": 0.0012,
       "robuste": false
     }
   ],
   "hades_niveau": "red",
   "nb_value_bets": 2,
-  "external_sources": [],
-  "consensus_externe": [],
-  "generated_at": "2026-12-08T11:54:04.816432"
+  "external_sources": [
+    {
+      "source": "RueDesJoueurs",
+      "url": "https://www.google.com/goto?url=CAES4wEBxCJF187lzx-Q9rRm1rJIFXdAnweCVqWo-6DmIg8NoWLFUVdCJLJJwXJUmf4trtweZTsvgpjYm5UKqcbfcVbkMUfkcu7njoEu1xh_5sc9gZ9XAN7o61yFaGG-0jatoJiSIyfiQ1lL9uJ1pUpa3P2P2dX6kvoVhbmZ99V0jVndVsA3z8l6FnAQaDoWNQSeQqOA_nEHCgGGXxudhzxiUj8Ioo-nFeO5vrqNbc6GYI8j7WRnjXeB2uxfn_vOWjo20FEZwTzF62mX0ddcRYXd57xfkiv5kxm14WW9PeckYNmGEESZcA&gsessionid=dkuSqVyzgF6rLjoJ0vTqBWrPW4ybDC0vQpRG0Slau1I6egWlad7Q8A",
+      "top5": [
+        2,
+        14,
+        1,
+        4,
+        7
+      ]
+    }
+  ],
+  "consensus_externe": [
+    2,
+    14,
+    1,
+    4,
+    7
+  ],
+  "generated_at": "2026-12-08T21:24:45.843104"
 }
