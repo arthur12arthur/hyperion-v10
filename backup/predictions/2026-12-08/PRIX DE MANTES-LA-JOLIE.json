@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-08",
+  "course_id": "PRIX DE MANTES-LA-JOLIE",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 1,
+  "is_lonab": true,
+  "predicted_top5": [
+    14,
+    2,
+    4,
+    8,
+    1
+  ],
+  "predicted_winner": 14,
+  "top5_details": [
+    {
+      "numero": 14,
+      "nom": "HEAVEN D'ECAJEUL",
+      "meta_score": 0.989,
+      "win_prob": 0.4987,
+      "robuste": true
+    },
+    {
+      "numero": 2,
+      "nom": "HORACE D'ARTHENAY",
+      "meta_score": 0.987,
+      "win_prob": 0.4792,
+      "robuste": true
+    },
+    {
+      "numero": 4,
+      "nom": "GENERAL DE CONNEE",
+      "meta_score": 0.573,
+      "win_prob": 0.0163,
+      "robuste": false
+    },
+    {
+      "numero": 8,
+      "nom": "HERDUNO",
+      "meta_score": 0.318,
+      "win_prob": 0.0046,
+      "robuste": false
+    },
+    {
+      "numero": 1,
+      "nom": "GISARO",
+      "meta_score": 0.127,
+      "win_prob": 0.0012,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 2,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-12-08T11:54:04.816432"
+}
