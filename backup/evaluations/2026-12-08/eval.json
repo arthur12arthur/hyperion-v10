@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-08",
+  "day_number": 68,
+  "score_top1_jour": 0.0,
+  "score_top3_jour": 0.3333,
+  "running_top1": 0.0882,
+  "running_top3": 0.2452,
+  "details": {
+    "courses": [
+      {
+        "course_id": "PRIX DE MANTES-LA-JOLIE",
+        "is_lonab": true,
+        "predicted_winner": 14,
+        "official_winner": 1,
+        "top1_correct": false,
+        "top3_score": 1,
+        "external_results": [
+          {
+            "source": "RueDesJoueurs",
+            "predicted_winner": 2,
+            "top1_correct": false,
+            "top3_score": 2
+          }
+        ]
+      }
+    ]
+  },
+  "saved_at": "2026-12-09T04:10:30.288026"
+}
