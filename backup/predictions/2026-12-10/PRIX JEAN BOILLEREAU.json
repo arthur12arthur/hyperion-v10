@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-10",
+  "course_id": "PRIX JEAN BOILLEREAU",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 1,
+  "is_lonab": true,
+  "predicted_top5": [
+    3,
+    12,
+    9,
+    10,
+    2
+  ],
+  "predicted_winner": 3,
+  "top5_details": [
+    {
+      "numero": 3,
+      "nom": "JILORD VIVA",
+      "meta_score": 1.0,
+      "win_prob": 0.9747,
+      "robuste": true
+    },
+    {
+      "numero": 12,
+      "nom": "PHANTOM EXPRESS",
+      "meta_score": 0.94,
+      "win_prob": 0.0141,
+      "robuste": true
+    },
+    {
+      "numero": 9,
+      "nom": "KUIPER",
+      "meta_score": 0.929,
+      "win_prob": 0.0111,
+      "robuste": true
+    },
+    {
+      "numero": 10,
+      "nom": "CHITCHAT",
+      "meta_score": 0.094,
+      "win_prob": 0.0,
+      "robuste": false
+    },
+    {
+      "numero": 2,
+      "nom": "INVICTUS MADIBA",
+      "meta_score": 0.019,
+      "win_prob": 0.0,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 1,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-12-10T00:08:04.440702"
+}
