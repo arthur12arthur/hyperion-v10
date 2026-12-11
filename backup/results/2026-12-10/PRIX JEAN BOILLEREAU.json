@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-10",
+  "course_id": "PRIX JEAN BOILLEREAU",
+  "ordre_arrivee": [
+    9,
+    8,
+    7,
+    10,
+    12,
+    13,
+    5,
+    15,
+    1,
+    6,
+    16,
+    2,
+    3,
+    4,
+    14
+  ],
+  "gagnant_numero": 9,
+  "gagnant_nom": "KUIPER",
+  "top3": [
+    9,
+    8,
+    7
+  ],
+  "saved_at": "2026-12-11T09:48:00.693513"
+}
