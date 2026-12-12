@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-12",
+  "course_id": "PRIX OCTAVE DOUESNEL",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 4,
+  "is_lonab": true,
+  "predicted_top5": [
+    15,
+    4,
+    8,
+    3,
+    10
+  ],
+  "predicted_winner": 15,
+  "top5_details": [
+    {
+      "numero": 15,
+      "nom": "GUGLIELMO JET",
+      "meta_score": 0.998,
+      "win_prob": 0.9406,
+      "robuste": true
+    },
+    {
+      "numero": 4,
+      "nom": "MANHATTAN EMGE",
+      "meta_score": 0.739,
+      "win_prob": 0.0362,
+      "robuste": false
+    },
+    {
+      "numero": 8,
+      "nom": "GIOTTO EK",
+      "meta_score": 0.59,
+      "win_prob": 0.0178,
+      "robuste": false
+    },
+    {
+      "numero": 3,
+      "nom": "MAGICO DE LOU",
+      "meta_score": 0.182,
+      "win_prob": 0.0017,
+      "robuste": false
+    },
+    {
+      "numero": 10,
+      "nom": "RECYCLE CASH",
+      "meta_score": 0.164,
+      "win_prob": 0.0016,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 1,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-12-12T02:31:16.701674"
+}
