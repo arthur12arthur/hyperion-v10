@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-13",
+  "course_id": "PRIX DU BOURBONNAIS-AMERIQUE RACES Q2",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 4,
+  "is_lonab": true,
+  "predicted_top5": [
+    18,
+    1,
+    14,
+    2,
+    5
+  ],
+  "predicted_winner": 18,
+  "top5_details": [
+    {
+      "numero": 18,
+      "nom": "IDAO DE TILLARD",
+      "meta_score": 0.975,
+      "win_prob": 0.6176,
+      "robuste": true
+    },
+    {
+      "numero": 1,
+      "nom": "READY STAR",
+      "meta_score": 0.904,
+      "win_prob": 0.2553,
+      "robuste": true
+    },
+    {
+      "numero": 14,
+      "nom": "JUSHUA TREE",
+      "meta_score": 0.772,
+      "win_prob": 0.1104,
+      "robuste": false
+    },
+    {
+      "numero": 2,
+      "nom": "JET EXPRESS",
+      "meta_score": 0.261,
+      "win_prob": 0.0143,
+      "robuste": false
+    },
+    {
+      "numero": 5,
+      "nom": "KANTO AVIS",
+      "meta_score": 0.083,
+      "win_prob": 0.0023,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 2,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-12-13T01:12:31.570817"
+}
