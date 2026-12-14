@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-13",
+  "day_number": 72,
+  "score_top1_jour": 1.0,
+  "score_top3_jour": 0.3333,
+  "running_top1": 0.0972,
+  "running_top3": 0.2501,
+  "details": {
+    "courses": [
+      {
+        "course_id": "PRIX DU BOURBONNAIS-AMERIQUE RACES Q2",
+        "is_lonab": true,
+        "predicted_winner": 18,
+        "official_winner": 18,
+        "top1_correct": true,
+        "top3_score": 1,
+        "external_results": []
+      }
+    ]
+  },
+  "saved_at": "2026-12-14T08:39:18.073656"
+}
