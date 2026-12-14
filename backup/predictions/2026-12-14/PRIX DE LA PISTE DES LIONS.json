@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-14",
+  "course_id": "PRIX DE LA PISTE DES LIONS",
+  "hippodrome": "CHANTILLY",
+  "numero_reunion": null,
+  "numero_course": 5,
+  "is_lonab": true,
+  "predicted_top5": [
+    1,
+    5,
+    2,
+    4,
+    16
+  ],
+  "predicted_winner": 1,
+  "top5_details": [
+    {
+      "numero": 1,
+      "nom": "FERRARI FEVER",
+      "meta_score": 1.0,
+      "win_prob": 0.9982,
+      "robuste": true
+    },
+    {
+      "numero": 5,
+      "nom": "DUBALAA",
+      "meta_score": 0.857,
+      "win_prob": 0.0017,
+      "robuste": true
+    },
+    {
+      "numero": 2,
+      "nom": "TESTIFY",
+      "meta_score": 0.365,
+      "win_prob": 0.0001,
+      "robuste": false
+    },
+    {
+      "numero": 4,
+      "nom": "TEN HORNS",
+      "meta_score": 0.379,
+      "win_prob": 0.0001,
+      "robuste": false
+    },
+    {
+      "numero": 16,
+      "nom": "AVENTINO",
+      "meta_score": 0.223,
+      "win_prob": 0.0,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 1,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-12-14T00:57:04.865546"
+}
