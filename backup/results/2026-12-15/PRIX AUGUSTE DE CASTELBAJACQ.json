@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-15",
+  "course_id": "PRIX AUGUSTE DE CASTELBAJACQ",
+  "ordre_arrivee": [
+    6,
+    3,
+    4,
+    9,
+    15,
+    5,
+    1,
+    7,
+    16,
+    13,
+    10,
+    2
+  ],
+  "gagnant_numero": 6,
+  "gagnant_nom": "JUVAL",
+  "top3": [
+    6,
+    3,
+    4
+  ],
+  "saved_at": "2026-12-15T14:44:01.893670"
+}

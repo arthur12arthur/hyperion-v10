@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-15",
+  "day_number": 73,
+  "score_top1_jour": 0.0,
+  "score_top3_jour": 0.3333,
+  "running_top1": 0.0959,
+  "running_top3": 0.2512,
+  "details": {
+    "courses": [
+      {
+        "course_id": "PRIX AUGUSTE DE CASTELBAJACQ",
+        "is_lonab": true,
+        "predicted_winner": 9,
+        "official_winner": 6,
+        "top1_correct": false,
+        "top3_score": 1,
+        "external_results": []
+      }
+    ]
+  },
+  "saved_at": "2026-12-15T14:44:01.894294"
+}
