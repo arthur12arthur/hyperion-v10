@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-15",
+  "course_id": "PRIX AUGUSTE DE CASTELBAJACQ",
+  "hippodrome": "PAU",
+  "numero_reunion": null,
+  "numero_course": 3,
+  "is_lonab": true,
+  "predicted_top5": [
+    9,
+    4,
+    8,
+    1,
+    5
+  ],
+  "predicted_winner": 9,
+  "top5_details": [
+    {
+      "numero": 9,
+      "nom": "BELARIA",
+      "meta_score": 0.987,
+      "win_prob": 0.8531,
+      "robuste": true
+    },
+    {
+      "numero": 4,
+      "nom": "FUNWAY",
+      "meta_score": 0.594,
+      "win_prob": 0.0561,
+      "robuste": false
+    },
+    {
+      "numero": 8,
+      "nom": "KUARTZ",
+      "meta_score": 0.56,
+      "win_prob": 0.0511,
+      "robuste": false
+    },
+    {
+      "numero": 1,
+      "nom": "ALWAYS LOVE YOU",
+      "meta_score": 0.415,
+      "win_prob": 0.0265,
+      "robuste": false
+    },
+    {
+      "numero": 5,
+      "nom": "FAN D'APPLE'S",
+      "meta_score": 0.153,
+      "win_prob": 0.0049,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 1,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-12-15T06:42:18.347694"
+}
