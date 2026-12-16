@@ -1,7 +1,7 @@
 {
   "date": "2026-12-16",
-  "run_id": "20261216_042112",
-  "started_at": "2026-12-16T04:21:12.170936",
+  "run_id": "20261216_192814",
+  "started_at": "2026-12-16T19:28:14.611189",
   "nb_courses": 1,
   "nb_pronostics": 1,
   "errors": [],
@@ -428,7 +428,7 @@
         ],
         "nb_signaux": 4,
         "mode_test": true,
-        "detected_at": "2026-12-16T04:21:24.943563"
+        "detected_at": "2026-12-16T19:28:30.330745"
       },
       "ev_kelly": {
         "chevaux": {
@@ -514,7 +514,7 @@
         ],
         "nb_value_bets": 1
       },
-      "rapport_gemini": "L'analyse de cette épreuve sur les 2850 mètres de Vincennes place le régulier N°9 JIZOU D'ETANG en position de grand favori, fort d'un score maximal et d'une musique irréprochable qui plaident en faveur de sa première place. Pour pimenter les rapports, le N°5 INTREPIDE DES BOIS, doté d'une très belle régularité, et le N°4 JUST DU CHATELET, affiché à 9.0, constituent des outsiders séduisants capables de venir bousculer la hiérarchie. Cependant, le module Hades passe au rouge avec quatre signaux d'alerte, traduisant une incertitude notable et un classement à la robustesse fragile. Dans ce contexte délicat affichant un indice de confiance modéré de 60%, il est conseillé de privilégier un couplé plaçant le favori en base, ou de tenter un trio élargi intégrant nos deux séduisants outsiders pour sécuriser les combinaisons.",
+      "rapport_gemini": "L'analyse de cette épreuve sur les 2850 mètres de Paris-Vincennes place nettement le N°9 JIZOU D'ETANG en tête, fort d'un score maximal et d'une impressionnante série de victoires et de places qui en font le logique favori à 6.0. Pour pimenter les rapports, le N°5 INTREPIDE DES BOIS séduit particulièrement avec un profil similaire de régularité au premier échelon et une cote séduisante de 13.0, tout comme le N°4 JUST DU CHatelet qui, malgré une incertitude sur sa forme récente, possède la qualité nécessaire pour dynamiter la course. Toutefois, l'indice Hades passe au rouge avec quatre signaux d'alerte, traduisant une fragilité dans la hiérarchie et un classement globalement incertain. Par conséquent, face à cette volatilité suspecte, la prudence est de mise et nous conseillons de privilégier un couplé placé ou un petit trio combiné en incluant nos bases pour sécuriser les gains.",
       "external_aggregation": {
         "chevaux_stats": {},
         "consensus_externe": [],
@@ -527,12 +527,12 @@
         "stability": 1.0,
         "total_simulations": 50000
       },
-      "generated_at": "2026-12-16T04:21:27.601130"
+      "generated_at": "2026-12-16T19:28:32.414102"
     }
   ],
   "test_mode": false,
-  "duration_sec": 19.8,
-  "finished_at": "2026-12-16T04:21:32.019430",
+  "duration_sec": 23.7,
+  "finished_at": "2026-12-16T19:28:38.265449",
   "quota_status": {
     "KEY1": {
       "calls_today": 2,
