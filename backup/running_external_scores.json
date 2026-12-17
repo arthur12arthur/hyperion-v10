@@ -93,5 +93,10 @@
     "jours": 2,
     "top1_ok": 0,
     "top3_sum": 1
+  },
+  "TurfJournal": {
+    "jours": 1,
+    "top1_ok": 0,
+    "top3_sum": 0
   }
 }

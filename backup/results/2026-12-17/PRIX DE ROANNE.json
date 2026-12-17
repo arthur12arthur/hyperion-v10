@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-17",
+  "course_id": "PRIX DE ROANNE",
+  "ordre_arrivee": [
+    10,
+    1,
+    12,
+    4,
+    7,
+    6,
+    13,
+    9,
+    3
+  ],
+  "gagnant_numero": 10,
+  "gagnant_nom": "L'ESPOIR BELRI",
+  "top3": [
+    10,
+    1,
+    12
+  ],
+  "saved_at": "2026-12-17T22:54:33.377975"
+}

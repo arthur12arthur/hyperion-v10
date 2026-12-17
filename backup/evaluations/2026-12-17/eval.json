@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-17",
+  "day_number": 75,
+  "score_top1_jour": 0.0,
+  "score_top3_jour": 0.0,
+  "running_top1": 0.0933,
+  "running_top3": 0.2489,
+  "details": {
+    "courses": [
+      {
+        "course_id": "PRIX DE ROANNE",
+        "is_lonab": true,
+        "predicted_winner": 7,
+        "official_winner": 10,
+        "top1_correct": false,
+        "top3_score": 0,
+        "external_results": [
+          {
+            "source": "TurfJournal",
+            "predicted_winner": 3,
+            "top1_correct": false,
+            "top3_score": 0
+          }
+        ]
+      }
+    ]
+  },
+  "saved_at": "2026-12-17T22:54:33.378652"
+}
