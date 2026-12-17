@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-17",
+  "course_id": "PRIX DE ROANNE",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 1,
+  "is_lonab": true,
+  "predicted_top5": [
+    7,
+    5,
+    3,
+    4,
+    8
+  ],
+  "predicted_winner": 7,
+  "top5_details": [
+    {
+      "numero": 7,
+      "nom": "LINDIR",
+      "meta_score": 0.525,
+      "win_prob": 0.4858,
+      "robuste": false
+    },
+    {
+      "numero": 5,
+      "nom": "LE PORTO",
+      "meta_score": 0.514,
+      "win_prob": 0.3944,
+      "robuste": false
+    },
+    {
+      "numero": 3,
+      "nom": "LITTLE CASH",
+      "meta_score": 0.845,
+      "win_prob": 0.1029,
+      "robuste": true
+    },
+    {
+      "numero": 4,
+      "nom": "LARABIEN",
+      "meta_score": 0.086,
+      "win_prob": 0.0074,
+      "robuste": false
+    },
+    {
+      "numero": 8,
+      "nom": "LEO PERRINE",
+      "meta_score": 0.078,
+      "win_prob": 0.0069,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 2,
+  "external_sources": [
+    {
+      "source": "TurfJournal",
+      "url": "https://www.google.com/goto?url=CAESfAHEIkXXt4b60Qna8AOdIQe0MZX2iERJ2lgGgEdXuNvVPOm8bW8vROsQJe2JyzDFBbRxYJrEIlRyKbSr4WfbnRHj-Q3fYSVhXGuwHw5FppD3yPWCFjivFAfp9-j1ELgKYQZNz9Un2mGuDvKWl523SPumPWHeEMxymQ-faLQ&gsessionid=KsHbc62AEZZSXiM4LW7yqz0JFzUseW0ogd7bFNGJmC6W2cqZgKNckw",
+      "top5": [
+        3,
+        9,
+        6
+      ]
+    }
+  ],
+  "consensus_externe": [
+    3,
+    9,
+    6
+  ],
+  "generated_at": "2026-12-17T15:50:29.512093"
+}
