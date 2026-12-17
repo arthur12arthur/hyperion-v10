@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-16",
+  "course_id": "PRIX POITOU-CHARENTES",
+  "ordre_arrivee": [
+    14,
+    4,
+    3,
+    13,
+    9,
+    5,
+    12,
+    2,
+    7,
+    6,
+    11,
+    1
+  ],
+  "gagnant_numero": 14,
+  "gagnant_nom": "IDYLLE EXPRESS",
+  "top3": [
+    14,
+    4,
+    3
+  ],
+  "saved_at": "2026-12-17T00:58:41.312147"
+}

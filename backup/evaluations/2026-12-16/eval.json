@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-16",
+  "day_number": 74,
+  "score_top1_jour": 0.0,
+  "score_top3_jour": 0.3333,
+  "running_top1": 0.0946,
+  "running_top3": 0.2523,
+  "details": {
+    "courses": [
+      {
+        "course_id": "PRIX POITOU-CHARENTES",
+        "is_lonab": true,
+        "predicted_winner": 9,
+        "official_winner": 14,
+        "top1_correct": false,
+        "top3_score": 1,
+        "external_results": []
+      }
+    ]
+  },
+  "saved_at": "2026-12-17T00:58:41.312921"
+}
