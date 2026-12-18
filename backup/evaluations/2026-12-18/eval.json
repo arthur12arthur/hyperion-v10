@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-18",
+  "day_number": 76,
+  "score_top1_jour": 1.0,
+  "score_top3_jour": 0.3333,
+  "running_top1": 0.1052,
+  "running_top3": 0.25,
+  "details": {
+    "courses": [
+      {
+        "course_id": "PRIX DE SAINTE-MERE-EGLISE",
+        "is_lonab": true,
+        "predicted_winner": 11,
+        "official_winner": 11,
+        "top1_correct": true,
+        "top3_score": 1,
+        "external_results": []
+      }
+    ]
+  },
+  "saved_at": "2026-12-18T22:54:06.028410"
+}

@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-18",
+  "course_id": "PRIX DE SAINTE-MERE-EGLISE",
+  "ordre_arrivee": [
+    11,
+    3,
+    6,
+    7,
+    10,
+    2,
+    8,
+    1,
+    4,
+    14,
+    9,
+    12,
+    16,
+    15
+  ],
+  "gagnant_numero": 11,
+  "gagnant_nom": "MISTER BLACK",
+  "top3": [
+    11,
+    3,
+    6
+  ],
+  "saved_at": "2026-12-18T22:54:06.027796"
+}
