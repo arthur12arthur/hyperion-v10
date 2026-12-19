@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-19",
+  "course_id": "PRIX D'EVRECY",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 4,
+  "is_lonab": true,
+  "predicted_top5": [
+    16,
+    1,
+    10,
+    9,
+    8
+  ],
+  "predicted_winner": 16,
+  "top5_details": [
+    {
+      "numero": 16,
+      "nom": "METALLICA SMART",
+      "meta_score": 0.998,
+      "win_prob": 0.9322,
+      "robuste": true
+    },
+    {
+      "numero": 1,
+      "nom": "MA BELLE ATTAQUE",
+      "meta_score": 0.679,
+      "win_prob": 0.0323,
+      "robuste": false
+    },
+    {
+      "numero": 10,
+      "nom": "MEXICA BELLA",
+      "meta_score": 0.671,
+      "win_prob": 0.0289,
+      "robuste": false
+    },
+    {
+      "numero": 9,
+      "nom": "MARVA CALENDES",
+      "meta_score": 0.271,
+      "win_prob": 0.0044,
+      "robuste": false
+    },
+    {
+      "numero": 8,
+      "nom": "MAMAMIA DES ARRIS",
+      "meta_score": 0.093,
+      "win_prob": 0.0006,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 2,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-12-19T15:01:25.302296"
+}
