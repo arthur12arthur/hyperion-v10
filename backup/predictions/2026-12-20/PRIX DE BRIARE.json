@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-20",
+  "course_id": "PRIX DE BRIARE",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 4,
+  "is_lonab": true,
+  "predicted_top5": [
+    2,
+    14,
+    5,
+    16,
+    15
+  ],
+  "predicted_winner": 2,
+  "top5_details": [
+    {
+      "numero": 2,
+      "nom": "DOMENIK JET",
+      "meta_score": 0.88,
+      "win_prob": 0.4463,
+      "robuste": true
+    },
+    {
+      "numero": 14,
+      "nom": "KARMA POWER",
+      "meta_score": 0.868,
+      "win_prob": 0.4136,
+      "robuste": true
+    },
+    {
+      "numero": 5,
+      "nom": "KINGEN MEARAS",
+      "meta_score": 0.417,
+      "win_prob": 0.0643,
+      "robuste": false
+    },
+    {
+      "numero": 16,
+      "nom": "CALL ME GLEIPNER",
+      "meta_score": 0.2,
+      "win_prob": 0.021,
+      "robuste": false
+    },
+    {
+      "numero": 15,
+      "nom": "KEVIN PRINCE",
+      "meta_score": 0.173,
+      "win_prob": 0.0168,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 3,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-12-20T15:16:44.344708"
+}
