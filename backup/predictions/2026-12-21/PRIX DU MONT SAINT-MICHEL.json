@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-21",
+  "course_id": "PRIX DU MONT SAINT-MICHEL",
+  "hippodrome": "DEAUVILLE-LA TOUQUES",
+  "numero_reunion": null,
+  "numero_course": 1,
+  "is_lonab": true,
+  "predicted_top5": [
+    14,
+    4,
+    16,
+    13,
+    12
+  ],
+  "predicted_winner": 14,
+  "top5_details": [
+    {
+      "numero": 14,
+      "nom": "TAMYZ",
+      "meta_score": 0.549,
+      "win_prob": 0.9599,
+      "robuste": false
+    },
+    {
+      "numero": 4,
+      "nom": "GOLDEN WEAVER",
+      "meta_score": 0.745,
+      "win_prob": 0.0165,
+      "robuste": false
+    },
+    {
+      "numero": 16,
+      "nom": "STARAC",
+      "meta_score": 0.717,
+      "win_prob": 0.0122,
+      "robuste": false
+    },
+    {
+      "numero": 13,
+      "nom": "AGADOR",
+      "meta_score": 0.147,
+      "win_prob": 0.0042,
+      "robuste": false
+    },
+    {
+      "numero": 12,
+      "nom": "ROULETTE",
+      "meta_score": 0.599,
+      "win_prob": 0.0039,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 1,
+  "external_sources": [
+    {
+      "source": "007prono.com",
+      "url": "https://www.007prono.com/pronosticpmu/pronosticquinte22-12-2025.php",
+      "top5": [
+        4,
+        5,
+        8,
+        16,
+        12
+      ]
+    }
+  ],
+  "consensus_externe": [
+    4,
+    5,
+    8,
+    16,
+    12
+  ],
+  "generated_at": "2026-12-21T18:59:50.934381"
+}
