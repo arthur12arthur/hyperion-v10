@@ -103,5 +103,15 @@
     "jours": 1,
     "top1_ok": 0,
     "top3_sum": 1
+  },
+  "tirage-gagnant.com": {
+    "jours": 1,
+    "top1_ok": 1,
+    "top3_sum": 3
+  },
+  "Google": {
+    "jours": 3,
+    "top1_ok": 0,
+    "top3_sum": 2
   }
 }

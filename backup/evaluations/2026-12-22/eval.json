@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-22",
+  "day_number": 80,
+  "score_top1_jour": 0.0,
+  "score_top3_jour": 0.6667,
+  "running_top1": 0.1124,
+  "running_top3": 0.2542,
+  "details": {
+    "courses": [
+      {
+        "course_id": "PRIX DE LA TREMBLADE",
+        "is_lonab": true,
+        "predicted_winner": 3,
+        "official_winner": 14,
+        "top1_correct": false,
+        "top3_score": 2,
+        "external_results": [
+          {
+            "source": "tirage-gagnant.com",
+            "predicted_winner": 14,
+            "top1_correct": true,
+            "top3_score": 3
+          },
+          {
+            "source": "Google",
+            "predicted_winner": 16,
+            "top1_correct": false,
+            "top3_score": 0
+          },
+          {
+            "source": "Google",
+            "predicted_winner": 9,
+            "top1_correct": false,
+            "top3_score": 1
+          },
+          {
+            "source": "Google",
+            "predicted_winner": 16,
+            "top1_correct": false,
+            "top3_score": 1
+          }
+        ]
+      }
+    ]
+  },
+  "saved_at": "2026-12-22T23:54:38.151127"
+}
