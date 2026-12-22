@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-21",
+  "day_number": 79,
+  "score_top1_jour": 0.0,
+  "score_top3_jour": 0.0,
+  "running_top1": 0.1138,
+  "running_top3": 0.249,
+  "details": {
+    "courses": [
+      {
+        "course_id": "PRIX DU MONT SAINT-MICHEL",
+        "is_lonab": true,
+        "predicted_winner": 14,
+        "official_winner": 3,
+        "top1_correct": false,
+        "top3_score": 0,
+        "external_results": [
+          {
+            "source": "007prono.com",
+            "predicted_winner": 4,
+            "top1_correct": false,
+            "top3_score": 1
+          }
+        ]
+      }
+    ]
+  },
+  "saved_at": "2026-12-22T01:38:40.816301"
+}
