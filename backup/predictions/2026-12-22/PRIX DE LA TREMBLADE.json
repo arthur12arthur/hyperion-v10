@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-22",
+  "course_id": "PRIX DE LA TREMBLADE",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 1,
+  "is_lonab": true,
+  "predicted_top5": [
+    3,
+    2,
+    16,
+    7,
+    9
+  ],
+  "predicted_winner": 3,
+  "top5_details": [
+    {
+      "numero": 3,
+      "nom": "IN LOVE REGLISSE",
+      "meta_score": 0.674,
+      "win_prob": 0.3534,
+      "robuste": false
+    },
+    {
+      "numero": 2,
+      "nom": "JERZINHO SPORT",
+      "meta_score": 0.86,
+      "win_prob": 0.2584,
+      "robuste": true
+    },
+    {
+      "numero": 16,
+      "nom": "JOYEUX DU LANDRET",
+      "meta_score": 0.725,
+      "win_prob": 0.221,
+      "robuste": false
+    },
+    {
+      "numero": 7,
+      "nom": "IDOLE ELDE",
+      "meta_score": 0.558,
+      "win_prob": 0.1581,
+      "robuste": false
+    },
+    {
+      "numero": 9,
+      "nom": "IMPERATRICE VITELA",
+      "meta_score": 0.272,
+      "win_prob": 0.007,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 4,
+  "external_sources": [
+    {
+      "source": "tirage-gagnant.com",
+      "url": "https://tirage-gagnant.com/126942/quinte-mardi-22-decembre-2026/",
+      "top5": [
+        14,
+        2,
+        3,
+        9,
+        1
+      ]
+    },
+    {
+      "source": "Google",
+      "url": "https://www.google.com/goto?url=CAESdwHEIkXXZLIFXUB-NJiTizArSZ4soFmBCqi_2OrFF-M2PVsDfwIh0u3TMLgXZxoVGDpMlnV7pja5ixyUj_8019mrpjuZzZ8sfjztaojRYaMatXsLY4gwQYrBek1TsEPBLN98wv0JA38cQe81SkxQSKSqewgzOSRa&gsessionid=28OPMVP9qz0Zxj8csjXPQF-ePBHfyse-_AwaXHKP1ZRa6pvOx0lsgA",
+      "top5": [
+        16,
+        7,
+        8,
+        2,
+        5
+      ]
+    },
+    {
+      "source": "Google",
+      "url": "https://www.google.com/goto?url=CAESoQEBxCJF12LHkBCrY3wrQpVrDAO4XDA6ZpNmY17vd_B_-9HUbhrnKaJOqIxO6CEF5oQ9BPyMv04OdVfzxSu24yq2ijTXed2YnysfhUywiWP6UcjNPKmSby9lstsRSup2WwJ4rpZsZANVpuTUdZz061idWpTtj8XFgghypADkxjAp5iTylnmjeVX1qL1kOEoLAGzJ8g2iFt8wWOZlpwCSKoVosQ&gsessionid=28OPMVP9qz0Zxj8csjXPQF-ePBHfyse-_AwaXHKP1ZRa6pvOx0lsgA",
+      "top5": [
+        9,
+        5,
+        2,
+        7,
+        16
+      ]
+    },
+    {
+      "source": "Google",
+      "url": "https://www.google.com/goto?url=CAESqgEBxCJF1y4LXl3wgf7yBJjFg0jzYCuFRhbIuO5nzUpurnXZYlOIqyRUjI4uVNMoEvq15n2dDNr0LspSvuTLPUZHNOmjR0P4rv6aWc1pXn4Pdy6Xx6dwYiX6mDA1p8ib8uTog0ZsDxtUxrgd9Z42HBTHK5PgmzpKbH1KG3F_Q6Gp1PcwLm0H9rz70AV2l1gHtyK_ywiLr6VwWYyrqZALqbO6pBQskrOOmEOwlQ&gsessionid=28OPMVP9qz0Zxj8csjXPQF-ePBHfyse-_AwaXHKP1ZRa6pvOx0lsgA",
+      "top5": [
+        16,
+        8,
+        2,
+        3,
+        5
+      ]
+    }
+  ],
+  "consensus_externe": [
+    14,
+    16,
+    9,
+    8,
+    2
+  ],
+  "generated_at": "2026-12-22T16:48:41.223943"
+}
