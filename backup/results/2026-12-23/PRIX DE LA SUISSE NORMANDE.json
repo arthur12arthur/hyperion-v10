@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-23",
+  "course_id": "PRIX DE LA SUISSE NORMANDE",
+  "ordre_arrivee": [
+    1,
+    9,
+    3,
+    11,
+    14,
+    6,
+    7,
+    12,
+    16,
+    15,
+    13,
+    5,
+    4,
+    10,
+    2
+  ],
+  "gagnant_numero": 1,
+  "gagnant_nom": "SWEET CHOP",
+  "top3": [
+    1,
+    9,
+    3
+  ],
+  "saved_at": "2026-12-23T23:46:20.320157"
+}

@@ -1,5 +1,5 @@
 {
-  "running_top1": 0.1124,
-  "running_top3": 0.2542,
-  "days_evaluated": 80
+  "running_top1": 0.111,
+  "running_top3": 0.2511,
+  "days_evaluated": 81
 }
