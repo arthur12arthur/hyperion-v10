@@ -1,0 +1,27 @@
+🧠 <b>POURQUOI CE CLASSEMENT</b>
+━━━━━━━━━━━━━━━━━━━━━
+
+<b>1. N°6 SAINT SAENS</b>
+  Historique 4.5/10 (×35%) · Forme 5.7/10 (×25%) · Terrain/dist. 4.4/10 (×20%) · Handicap 7.7/10 (×10%) · Fraîcheur 6.5/10 (×10%)
+  → Score interne : <b>5.3/10</b>
+  → Consensus interne 0.73 (×55%) + externe 0.00 (×45%) = <b>méta-score 0.73</b>
+
+<b>2. N°12 NOFIX</b>
+  Historique 3.1/10 (×35%) · Forme 5.7/10 (×25%) · Terrain/dist. 5.6/10 (×20%) · Handicap 8.2/10 (×10%) · Fraîcheur 7.5/10 (×10%)
+  → Score interne : <b>5.2/10</b>
+  → Consensus interne 0.59 (×55%) + externe 0.00 (×45%) = <b>méta-score 0.59</b>
+
+<b>3. N°15 CITY BABE</b>
+  Historique 2.6/10 (×35%) · Forme 6.8/10 (×25%) · Terrain/dist. 5.6/10 (×20%) · Handicap 8.5/10 (×10%) · Fraîcheur 6.5/10 (×10%)
+  → Score interne : <b>5.2/10</b>
+  → Consensus interne 0.62 (×55%) + externe 0.00 (×45%) = <b>méta-score 0.62</b>
+
+<b>4. N°8 NON PARTANT</b>
+  Historique 4.2/10 (×35%) · Forme 5.0/10 (×25%) · Terrain/dist. 5.0/10 (×20%) · Handicap 7.5/10 (×10%) · Fraîcheur 6.5/10 (×10%)
+  → Score interne : <b>5.1/10</b>
+  → Consensus interne 0.43 (×55%) + externe 0.00 (×45%) = <b>méta-score 0.43</b>
+
+<b>5. N°3 TISSIMO</b>
+  Historique 4.2/10 (×35%) · Forme 4.1/10 (×25%) · Terrain/dist. 5.6/10 (×20%) · Handicap 6.9/10 (×10%) · Fraîcheur 6.5/10 (×10%)
+  → Score interne : <b>5.0/10</b>
+  → Consensus interne 0.20 (×55%) + externe 0.00 (×45%) = <b>méta-score 0.20</b>

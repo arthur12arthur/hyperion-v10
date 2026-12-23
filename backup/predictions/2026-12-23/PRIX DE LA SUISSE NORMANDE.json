@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-23",
+  "course_id": "PRIX DE LA SUISSE NORMANDE",
+  "hippodrome": "DEAUVILLE-LA TOUQUES",
+  "numero_reunion": null,
+  "numero_course": 1,
+  "is_lonab": true,
+  "predicted_top5": [
+    6,
+    12,
+    15,
+    8,
+    3
+  ],
+  "predicted_winner": 6,
+  "top5_details": [
+    {
+      "numero": 6,
+      "nom": "SAINT SAENS",
+      "meta_score": 0.733,
+      "win_prob": 0.3458,
+      "robuste": false
+    },
+    {
+      "numero": 12,
+      "nom": "NOFIX",
+      "meta_score": 0.594,
+      "win_prob": 0.21,
+      "robuste": false
+    },
+    {
+      "numero": 15,
+      "nom": "CITY BABE",
+      "meta_score": 0.619,
+      "win_prob": 0.2309,
+      "robuste": false
+    },
+    {
+      "numero": 8,
+      "nom": "NON PARTANT",
+      "meta_score": 0.431,
+      "win_prob": 0.1133,
+      "robuste": false
+    },
+    {
+      "numero": 3,
+      "nom": "TISSIMO",
+      "meta_score": 0.201,
+      "win_prob": 0.0369,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 3,
+  "external_sources": [],
+  "consensus_externe": [],
+  "generated_at": "2026-12-23T16:41:57.096989"
+}
