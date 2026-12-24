@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-24",
+  "course_id": "PRIX DE PLESSE",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 6,
+  "is_lonab": true,
+  "predicted_top5": [
+    2,
+    1,
+    3,
+    4,
+    6
+  ],
+  "predicted_winner": 2,
+  "top5_details": [
+    {
+      "numero": 2,
+      "nom": "JUSTICIA GLAM",
+      "meta_score": 0.931,
+      "win_prob": 0.4642,
+      "robuste": true
+    },
+    {
+      "numero": 1,
+      "nom": "JIQUEL",
+      "meta_score": 0.625,
+      "win_prob": 0.2321,
+      "robuste": false
+    },
+    {
+      "numero": 3,
+      "nom": "JOG JELOCA",
+      "meta_score": 0.364,
+      "win_prob": 0.1793,
+      "robuste": false
+    },
+    {
+      "numero": 4,
+      "nom": "JALNA GIRL",
+      "meta_score": 0.709,
+      "win_prob": 0.0891,
+      "robuste": false
+    },
+    {
+      "numero": 6,
+      "nom": "JAEGER MAN",
+      "meta_score": 0.141,
+      "win_prob": 0.035,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 5,
+  "external_sources": [
+    {
+      "source": "Paris-Turf",
+      "url": "https://www.google.com/goto?url=CAEStAEBxCJF16KZ-u9QsGXa7uWHRfDdOp2POKnSfUaYbU9S6cEv4L_0SwYkuzzIzH8cMas8SmSG7fLNGausJj7dg1AoiLsFkSxYi8H_kriLuNlH_4wxBX-9EKDvv42bxEipOYSVzZ9RbxolHjxvNczKfaQnszkK6DXYtosNF1VBc25hD2hkXKhz5kpf933kTFJFR1OQ6nJ-3AwaXCAFftV53P4-6XEvlVzRLFK5upGq5YXnIQOZMF0&gsessionid=9SHbqddv1xPej8ARqvLkcRUzQlv3c6wt35jtiW4erK5_E-STtNJA3w",
+      "top5": [
+        2,
+        8,
+        4,
+        5,
+        12
+      ]
+    },
+    {
+      "source": "Le Parisien",
+      "url": "https://www.google.com/goto?url=CAEStAEBxCJF16KZ-u9QsGXa7uWHRfDdOp2POKnSfUaYbU9S6cEv4L_0SwYkuzzIzH8cMas8SmSG7fLNGausJj7dg1AoiLsFkSxYi8H_kriLuNlH_4wxBX-9EKDvv42bxEipOYSVzZ9RbxolHjxvNczKfaQnszkK6DXYtosNF1VBc25hD2hkXKhz5kpf933kTFJFR1OQ6nJ-3AwaXCAFftV53P4-6XEvlVzRLFK5upGq5YXnIQOZMF0&gsessionid=9SHbqddv1xPej8ARqvLkcRUzQlv3c6wt35jtiW4erK5_E-STtNJA3w",
+      "top5": [
+        4,
+        1,
+        5,
+        2,
+        8
+      ]
+    }
+  ],
+  "consensus_externe": [
+    4,
+    1,
+    2,
+    8,
+    5
+  ],
+  "generated_at": "2026-12-24T16:32:02.936787"
+}
