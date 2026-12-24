@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-24",
+  "course_id": "PRIX DE PLESSE",
+  "ordre_arrivee": [
+    7,
+    12,
+    4,
+    3,
+    5,
+    11,
+    8,
+    16,
+    14,
+    15,
+    13,
+    10,
+    9,
+    6
+  ],
+  "gagnant_numero": 7,
+  "gagnant_nom": "JORIA MESLOISE",
+  "top3": [
+    7,
+    12,
+    4
+  ],
+  "saved_at": "2026-12-24T23:37:00.940633"
+}
