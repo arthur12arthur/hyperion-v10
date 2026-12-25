@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-25",
+  "course_id": "PRIX DU GARD",
+  "hippodrome": "PARIS-VINCENNES",
+  "numero_reunion": null,
+  "numero_course": 5,
+  "is_lonab": true,
+  "predicted_top5": [
+    18,
+    13,
+    5,
+    9,
+    7
+  ],
+  "predicted_winner": 18,
+  "top5_details": [
+    {
+      "numero": 18,
+      "nom": "INDY DE MAI",
+      "meta_score": 0.994,
+      "win_prob": 0.7592,
+      "robuste": true
+    },
+    {
+      "numero": 13,
+      "nom": "INSERT BOY",
+      "meta_score": 0.942,
+      "win_prob": 0.2034,
+      "robuste": true
+    },
+    {
+      "numero": 5,
+      "nom": "HORACE D'ARTHENAY",
+      "meta_score": 0.243,
+      "win_prob": 0.0212,
+      "robuste": false
+    },
+    {
+      "numero": 9,
+      "nom": "HEAVEN D'ECAJEUL",
+      "meta_score": 0.57,
+      "win_prob": 0.007,
+      "robuste": false
+    },
+    {
+      "numero": 7,
+      "nom": "IZIJAL",
+      "meta_score": 0.078,
+      "win_prob": 0.0035,
+      "robuste": false
+    }
+  ],
+  "hades_niveau": "red",
+  "nb_value_bets": 2,
+  "external_sources": [
+    {
+      "source": "Turfomania",
+      "url": "https://www.google.com/goto?url=CAESrQEBxCJF18vyvPexCgrOlLPhMR4uukjYVNbmpZSu4ATEC1ppPX9aVhvBMvj8a7knBQq1R2dJpg3n60v2YbDQ-U_wiw0h-6arx0s6of__Q5_A9g19ICtaZa9j4aVWPKyX9owEhJaLoyfXCmFhQtNfDNlpKKs6YqPE7OC3JwtlFPLuz5MnIMEYO-G8fLFqPg1mfNp5w6l060IsUAk_cpy4__H9Vuz5xjKOCn76fUDb7g&gsessionid=38FS_hdAvCSnAaWWQQg1U2nv-0Ytgu3E5yiB3wAL6w8yfvaKVnPY2g",
+      "top5": [
+        13,
+        18,
+        2,
+        9,
+        8
+      ]
+    }
+  ],
+  "consensus_externe": [
+    13,
+    18,
+    2,
+    9,
+    8
+  ],
+  "generated_at": "2026-12-25T16:38:04.278211"
+}
