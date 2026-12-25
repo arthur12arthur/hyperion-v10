@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-25",
+  "course_id": "PRIX DU GARD",
+  "ordre_arrivee": [
+    13,
+    2,
+    6,
+    1,
+    4,
+    5,
+    11,
+    15,
+    12,
+    10,
+    18,
+    17,
+    16,
+    14
+  ],
+  "gagnant_numero": 13,
+  "gagnant_nom": "INSERT BOY",
+  "top3": [
+    13,
+    2,
+    6
+  ],
+  "saved_at": "2026-12-25T23:28:40.323001"
+}
